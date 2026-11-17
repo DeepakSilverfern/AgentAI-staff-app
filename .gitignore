@@ -1,0 +1,11 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins*
+.idea/
+*.iml
+.env
+!.env.example
+ios/Pods/
+android/.gradle/
+.DS_Store

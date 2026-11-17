@@ -1,0 +1,349 @@
+**RESIDENT SERVICES AI PLATFORM  |  PRODUCT REQUIREMENTS**
+
+**PRODUCT REQUIREMENTS DOCUMENT**
+
+Resident Services
+AI Agent Platform
+
+An AI-operated community services platform for residents, property teams, concierge and field staff.
+
+# 1. Product at a glance
+
+The platform moves beyond a conventional resident management system with a chatbot. AI agents understand resident intent, retrieve property-specific information, make decisions within configured rules, coordinate people and systems, execute workflows and follow through until the request is resolved.
+
+The product is delivered through four role-based interfaces, supported by a shared AI orchestration and execution layer.
+
+# 2. Feature overview — P1 and P2
+
+This summary table is the quickest view of the product scope, its users and the value delivered in each release.
+
+| **Release** | **Feature / Agent** | **Primary roles** | **What it does** | **Purpose** |
+| --- | --- | --- | --- | --- |
+| P1.01 | Resident Onboarding & Move-in Agent | Resident, Admin, Concierge, Staff | Documents, eligibility checks, pet registration, move-in slots, readiness coordination | Core operations |
+| P1.02 | Maintenance & Repair Agent | Resident, Admin, Supervisor, Technician | Understand issues, assess urgency, create work orders, allocate technicians, verify resolution | Core operations |
+| P1.03 | Visitor & Access Management Agent | Resident, Concierge, Security, Admin | Guest registration, delivery access, recurring visitors, arrival verification, exceptions | Core operations |
+| P1.04 | Service Request & Community Support Agent | Resident, Concierge, Community Manager, Admin | Policy questions, complaints, parking issues, renovation requests, common-area issues | Core operations |
+| P1.05 | Staff & Work Order Agent | Admin, Supervisor, Field Staff | Task allocation, staff briefings, missed appointments, evidence checks, SLA monitoring | Core operations |
+| P1 shared | Community Knowledge & Policy Agent | All roles, permission-dependent | Answers using approved property rules and documents; initiates related workflows | Shared capability |
+| P2.01 | Facility & Amenity Agent | Resident, Admin, Concierge, Staff | Availability, eligibility, bookings, deposits, cancellations, setup tasks | Community experience |
+| P2.02 | AI Concierge & Lifestyle Agent | Resident, Concierge, Admin, Vendors | Cleaning, laundry, car wash, pest control and approved vendor coordination | Community experience |
+| P2.03 | Parcel & Delivery Agent | Resident, Concierge, Admin, Staff | Parcel logging, resident matching, notifications, authorised collection and proof | Community experience |
+| P2.04 | Resident Payments Agent | Resident, Finance, Admin | Invoice retrieval, charge explanations, payment links, reconciliation queries and disputes | Community experience |
+| P2.05 | Move-out & Clearance Agent | Resident, Admin, Concierge, Staff, Finance | Notice requirements, dues, inspections, access returns and clearance coordination | Community experience |
+
+## Release intent
+
+P1 — Core Operations: prove that AI can onboard residents, understand community rules, coordinate maintenance, manage access and execute service workflows.
+
+P2 — Community Experience: extend the platform into lifestyle services, amenities, deliveries, payments and move-out journeys.
+
+# 3. Product experience and interfaces
+
+| **Interface** | **Primary users** | **Purpose and AI-enabled role** |
+| --- | --- | --- |
+| Admin Portal | Property admins, community managers, operations and finance | System of record and operational control centre. Configure policies, supervise agents, approve exceptions and monitor performance. |
+| Resident App | Owners, tenants and authorised occupants | Customer-facing experience. Ask questions, submit requests, complete processes, book services and track outcomes. |
+| Concierge Portal | Front desk, concierge and community coordinators | Coordinate resident requests, visitors, move-ins, bookings and exceptions. |
+| Staff Mobile App | Technicians, maintenance, housekeeping, security and inspectors | Receive assigned work, view instructions, update progress, upload evidence and complete tasks. |
+
+The Resident App is a core product interface, not an optional add-on. It is the primary resident-facing channel for interacting with the agents.
+
+# 4. Shared AI operating model
+
+Understand — interpret the request, intent, user role and relevant context.
+
+Check — retrieve property rules, resident records, unit details, service history and availability.
+
+Decide — determine the next action within configured rules and permissions.
+
+Execute — initiate workflows, create tasks, notify people or connect to external systems.
+
+Follow through — track progress, chase delays, escalate exceptions and confirm completion.
+
+Agents should coordinate across modules. For example, a move-in request may involve onboarding, policy checks, visitor/access configuration and staff preparation. The resident should experience this as one connected journey.
+
+# 5. P1 detailed requirements and showcase scenarios
+
+## 5.1 P1.01 — Resident Onboarding & Move-in Agent
+
+Purpose: Automate the journey from a new resident's first interaction to being ready to move into the property.
+
+| **Scenario** | **Trigger** | **AI agent action** | **Outcome** |
+| --- | --- | --- | --- |
+| New resident onboarding | “I have rented apartment 1204. Help me move in.” | Identifies the unit; collects tenancy documents and Emirates ID; extracts details; checks missing information; creates an onboarding case. | Resident profile and onboarding checklist created. |
+| Pet registration & policy check | “I’m moving in with my golden retriever. Is that allowed?” | Retrieves the building's pet policy; checks permitted pet types and restrictions; identifies required documents; starts approval if needed. | Property-specific guidance and pet registration / approval workflow. |
+| Move-in slot booking | “Can I move in this Saturday?” | Checks available slots, building restrictions, lift availability and lead time; proposes valid slots and books after confirmation. | Confirmed move-in slot and concierge notification. |
+| Utility and service setup | “What do I need to activate before moving in?” | Checks property setup requirements; provides DEWA, district cooling and internet instructions; tracks supported setup requests. | Personalised utility and service checklist. |
+| Move-in readiness check | “Am I ready to move in?” | Checks document approval, outstanding clearances, access-card status, parking allocation and move-in booking; flags incomplete actions. | Readiness status and outstanding action list. |
+
+## 5.2 P1.02 — Maintenance & Repair Agent
+
+Purpose: Understand maintenance problems, assess urgency, coordinate technicians and follow through until resolution.
+
+| **Scenario** | **Trigger** | **AI agent action** | **Outcome** |
+| --- | --- | --- | --- |
+| Photo-based issue reporting | Resident uploads a photo of a leaking pipe. | Analyses the image; identifies the likely issue; asks for missing details; checks maintenance history; creates a request. | Categorised maintenance ticket. |
+| Emergency issue detection | “There is water flooding my bathroom.” | Recognises potential urgency; checks emergency protocols; alerts operations and initiates escalation. | High-priority incident and urgent response. |
+| Automatic technician allocation | A maintenance request is created. | Checks technician skills, availability, location and workload; recommends or assigns staff using configured rules. | Appropriate work order assignment. |
+| Repair follow-up | “The AC is still not cooling after yesterday's visit.” | Finds the previous request; links the repeat issue; checks notes and evidence; reopens or escalates the case. | Repeat issue tracked with its history. |
+| Resolution verification | Technician marks the repair complete. | Checks notes and photos; asks the resident to confirm the fix; reopens the request if the issue persists. | Verified closure or follow-up work order. |
+
+## 5.3 P1.03 — Visitor & Access Management Agent
+
+Purpose: Simplify visitor registration and access coordination while enforcing property security rules.
+
+| **Scenario** | **Trigger** | **AI agent action** | **Outcome** |
+| --- | --- | --- | --- |
+| Guest registration | “My parents are visiting tomorrow.” | Collects visitor details; checks registration requirements; creates a time-bound visit request. | Visitor registration and confirmation. |
+| Delivery and service access | “A furniture delivery is arriving between 2 and 4 PM.” | Identifies delivery type; checks building access and lift-booking rules; coordinates required permissions. | Delivery access request and notifications. |
+| Recurring visitor access | “My housekeeper comes every weekday.” | Checks recurring-access policy; captures details; requests approval if needed; configures an authorised schedule. | Recurring access request or approved schedule. |
+| Visitor arrival assistance | A guest arrives at the security desk. | Retrieves the registered visit; supports verification through the approved security workflow; informs the resident. | Faster visitor verification. |
+| Unregistered visitor / exception | Security reports a visitor who is not on the list. | Checks resident and visit context; contacts resident for confirmation; routes the request under security policy. | Logged exception and authorised human decision. |
+
+## 5.4 P1.04 — Service Request & Community Support Agent
+
+Purpose: Give residents one place to resolve community questions, complaints and service requests.
+
+| **Scenario** | **Trigger** | **AI agent action** | **Outcome** |
+| --- | --- | --- | --- |
+| Community policy assistance | “Are pets allowed in my building?” | Retrieves the applicable property policy and explains restrictions, approvals and registration steps. | Accurate, property-specific policy response. |
+| Noise complaint | “My neighbour has been playing loud music late at night.” | Captures incident details; checks noise rules; creates a confidential complaint; routes it to the community manager. | Logged complaint with escalation path. |
+| Parking-related complaint | “Someone is parked in my assigned parking space.” | Checks parking allocation; captures reported vehicle details; alerts security or the community team. | Parking incident tracked and routed. |
+| Renovation / alteration request | “I want to renovate my kitchen. Do I need permission?” | Retrieves renovation guidelines; identifies documents and permits; creates an application and routes it for approval. | Renovation application and approval workflow. |
+| Common-area issue | “The corridor lights on my floor aren't working.” | Identifies location; checks existing reports; creates or links a common-area maintenance request; monitors progress. | Consolidated issue with status updates. |
+
+## 5.5 P1.05 — Staff & Work Order Agent
+
+Purpose: Coordinate the people delivering resident services and ensure every task has an owner and clear outcome.
+
+| **Scenario** | **Trigger** | **AI agent action** | **Outcome** |
+| --- | --- | --- | --- |
+| Smart task allocation | A new maintenance or service task is created. | Matches the task to staff based on skills, location, shift, availability and workload. | Recommended or assigned staff member. |
+| Staff task briefing | A technician receives a new task. | Prepares a summary with issue details, resident notes, location, priority, access instructions and relevant history. | Clear, actionable work order. |
+| Missed appointment management | A technician misses a scheduled visit. | Detects delay; checks status; notifies resident and supervisor; suggests reassignment or rescheduling. | Delay managed with proactive communication. |
+| Evidence and completion check | Staff submits completion notes and photos. | Checks required evidence and fields; flags missing information and requests corrections. | Complete work order ready for review. |
+| Workload and SLA monitoring | Supervisor asks, “Which tasks are at risk today?” | Reviews open tasks, deadlines, overdue work, staff workload and repeat visits; highlights risks and recommends action. | Prioritised operational dashboard. |
+
+# 6. Shared P1 capability — Community Knowledge & Policy Agent
+
+This is a shared capability across the Resident App, Concierge Portal and Admin Portal rather than a standalone chatbot. It gives agents access to approved, property-specific information so they can answer questions and initiate the right workflows.
+
+| **Policy area** | **Example resident question** | **Agent behaviour** |
+| --- | --- | --- |
+| Pet policy | “Can I keep a dog? What documents do I need?” | Checks pet rules, restrictions and approval requirements. |
+| Renovation rules | “Can I change my flooring?” | Explains permitted work, documents and approval process. |
+| Parking policy | “Can my guest use my second parking spot?” | Checks parking allocation and visitor parking rules. |
+| Community guidelines | “What are the permitted moving hours?” | Retrieves approved timings and booking requirements. |
+| Facility rules | “Can I book the clubhouse for a private event?” | Checks eligibility, booking rules and required approvals. |
+
+Admins can upload and manage community handbooks, pet policies, parking rules, renovation guidelines, move-in regulations and facility rules.
+
+The agent must use approved, version-controlled information and identify its source when answering policy questions.
+
+If a rule is missing, ambiguous or out of date, the agent must ask for clarification or route the query to an authorised person rather than invent an answer.
+
+# 7. P2 modules and showcase scenarios
+
+| **P2 feature** | **AI agent responsibilities** | **Example scenarios** |
+| --- | --- | --- |
+| P2.01 Facility & Amenity Agent | Checks eligibility and availability, recommends slots, manages bookings, prevents conflicts, coordinates setup and cleaning. | BBQ area booking; recurring tennis court booking. |
+| P2.02 AI Concierge & Lifestyle Agent | Understands service requests, recommends approved vendors, checks prices and availability, coordinates appointments and tracks fulfilment. | Deep cleaning; car wash; pest control. |
+| P2.03 Parcel & Delivery Agent | Identifies deliveries, matches them to residents, sends notifications, coordinates collection and records proof. | Parcel arrival; collection status; authorised alternate collection. |
+| P2.04 Resident Payments Agent | Retrieves invoices and balances, explains charges, shares payment links, tracks status and routes disputes. | Service charge explanation; payment marked pending after payment. |
+| P2.05 Move-out & Clearance Agent | Checks notice requirements, outstanding dues, inspection status, access returns and clearance requirements. | Move-out initiation; item return checklist; final clearance. |
+
+# 8. Role-wise experience and permissions
+
+| **Role** | **Primary capabilities** | **AI agent responsibility** |
+| --- | --- | --- |
+| Super Admin | Manage organisations, properties, configurations and permissions. | Configure agent capabilities, integrations and global policies. |
+| Property Admin | Manage buildings, units, residents and operations. | Monitor workflows, configure property rules and approve exceptions. |
+| Community Manager | Handle complaints, resident issues and community policies. | Investigate issues, recommend actions and monitor escalations. |
+| Concierge Executive | Handle visitors, resident assistance and coordination. | Retrieve resident context, register requests and coordinate workflows. |
+| Maintenance Supervisor | Manage technicians and maintenance operations. | Allocate work, monitor SLAs and review completion. |
+| Technician / Field Staff | Receive and complete assigned tasks. | Provide task briefings, collect evidence and update task status. |
+| Security Staff | Verify visitors and manage authorised access processes. | Surface visitor details and flag access exceptions. |
+| Finance Executive | Manage charges, invoices and payment queries. | Retrieve financial records and prepare explanations or dispute cases. |
+| Resident Owner | Access property and resident services. | Answer questions and initiate permitted requests. |
+| Resident Tenant | Access tenancy-related services. | Handle onboarding, maintenance, visitors and resident requests. |
+| Authorised Occupant | Access services permitted by the owner or admin. | Respond only within assigned permissions. |
+
+Role-based access must apply to both screens and AI actions. The agent must not expose records or perform actions outside the user's permissions.
+
+# 9. Admin Portal — Agent Control Centre
+
+The Admin Portal is the system of record and operational control centre for the community.
+
+| **Navigation area** | **Key capabilities** |
+| --- | --- |
+| Dashboard | Community overview, pending requests, urgent issues and SLA risks. |
+| Properties & Units | Buildings, units, facilities and property configurations. |
+| Residents | Resident profiles, documents, occupancy and onboarding. |
+| Community Policies | Pet, parking, renovation, visitor, move-in and facility rules. |
+| Service Requests | Complaints, requests, categories, priorities and escalations. |
+| Maintenance | Work orders, technicians, service history and SLA tracking. |
+| Visitor Management | Visitor registrations, access rules and exceptions. |
+| Staff Management | Staff profiles, skills, shifts and workload. |
+| Concierge Operations | Resident assistance and lifestyle service coordination. |
+| Facilities | Amenity configuration, availability and bookings — P2. |
+| Finance | Invoices, payments and disputes — P2. |
+| Move-in / Move-out | Applications, checklists, inspections and clearances. |
+| AI Agent Centre | Agent activity, approvals, exceptions, performance and configurations. |
+| Reports & Analytics | Resolution times, resident satisfaction and operational performance. |
+| Settings & Integrations | Permissions, systems, notifications and integrations. |
+
+## AI Agent Centre — admin capabilities
+
+View actions taken by each agent and the cases it handled.
+
+Review decisions and supporting information or policy sources.
+
+Approve or reject requests requiring human intervention.
+
+Configure property-specific rules, thresholds and approval paths.
+
+Monitor failed actions, exceptions, escalations and agent performance.
+
+Pause or disable an agent when necessary.
+
+Illustrative dashboard measures: requests handled, approvals awaiting review, escalated cases and requests within configured SLA. Any figures shown in design mock-ups should be clearly marked as sample data.
+
+# 10. Resident App — customer-facing experience
+
+The Resident App is a core product interface and the primary place where residents interact with the AI agents.
+
+| **App area** | **Capabilities** | **Release** |
+| --- | --- | --- |
+| Home | Personalised property updates, pending actions, upcoming bookings and quick actions. | P1 |
+| Ask AI | Conversational assistant that understands the resident's property, permissions and history. | P1 |
+| My Property | Unit details, occupancy, documents and property information. | P1 |
+| Maintenance | Report issues, upload photos, track technicians and confirm resolution. | P1 |
+| Visitors | Register guests and manage access requests. | P1 |
+| Service Requests | Raise complaints, ask community questions and track outcomes. | P1 |
+| Community | Policies, announcements and community information. | P1 |
+| Services | Concierge and lifestyle requests. | P2 |
+| Bookings | Facilities and amenities. | P2 |
+| Payments | Charges, invoices and payment history. | P2 |
+| Move-out | Move-out requests, checklists and clearance status. | P2 |
+| Profile | Personal details, household members and permissions. | P1 |
+
+The experience should be conversational and action-oriented. For example, a resident can say: “I have a dog, I am moving in next week, and I need to know what approvals are required.” The agent should identify the related pet registration and move-in workflows and guide the resident through them.
+
+# 11. AI architecture and execution model
+
+| **Layer** | **Responsibilities** |
+| --- | --- |
+| Experience layer | Resident App, Admin Portal, Concierge Portal and Staff Mobile App; text, voice and messaging entry points. |
+| Resident Services AI Orchestrator | Understands intent, user permissions, property context and required workflow; coordinates specialist agents. |
+| Specialist agents | Onboarding; Maintenance; Visitor & Access; Community Support; Staff & Work Orders; shared Policy & Knowledge. |
+| Execution & integration layer | Property management, resident/unit database, access control, document management, workforce, notifications and external systems. |
+| Human review & audit | Approvals, exception handling, monitoring, decision history and accountability. |
+
+# 12. Functional requirements for an agentic platform
+
+| **Requirement** | **Expected behaviour** |
+| --- | --- |
+| Property-aware intelligence | Every response uses the correct property's rules, records and configurations. |
+| Resident-aware context | Agents recognise the resident's unit, occupancy status, active requests and permissions. |
+| Multi-step execution | Agents complete connected tasks rather than only providing instructions. |
+| Cross-agent coordination | One request can trigger multiple agents and workflows. |
+| Human-in-the-loop | Agents identify when approval is required and route the case to the right person. |
+| Proactive follow-up | Agents monitor pending tasks, missed appointments and approaching SLA deadlines. |
+| Context continuity | Residents do not have to repeat information already available to the platform. |
+| Explainable actions | Important actions have a reason, source and record of what happened. |
+| Secure execution | Agents only access and perform actions permitted by role and configured policy. |
+| Exception handling | If information is missing or an action fails, the agent asks or escalates rather than guessing. |
+
+# 13. Integrations
+
+| **P1 — Essential** | **P2 — Expansion** |
+| --- | --- |
+| Property Management System | Accounting / ERP |
+| Resident and unit database | Payment gateway |
+| Document management | Vendor management |
+| Email, SMS and WhatsApp | Facility booking systems |
+| Access control system | Lifestyle service providers |
+| Workforce / task management | Parcel management integrations |
+| Notification service | Advanced analytics |
+
+# 14. Guardrails, approvals and audit
+
+Sensitive identity and tenancy documents may be extracted by AI, but verification and approval must follow the configured human review policy.
+
+The agent must never issue security clearance or override access controls outside approved rules and integrations.
+
+Pet, renovation and other policy exceptions must be routed to an authorised approver.
+
+Financial adjustments, refunds and disputed charges require human approval.
+
+Every agent action must be logged with user, timestamp, source information, action taken and outcome.
+
+The agent must communicate uncertainty and escalate when the policy source is missing, conflicting or outdated.
+
+Residents must have a clear route to contact a human support representative.
+
+# 15. Success metrics
+
+| **Area** | **Suggested measures** |
+| --- | --- |
+| Resident experience | Resident satisfaction, app adoption, self-service completion and repeat contact rate. |
+| Service operations | Average resolution time, first-time resolution, open requests and repeat complaints. |
+| SLA performance | Requests within SLA, overdue tasks, escalation rate and missed appointments. |
+| Staff operations | Task completion rate, workload distribution, technician utilisation and evidence completeness. |
+| Onboarding | Time to resident activation, document completion time and move-in readiness. |
+| AI performance | Successful workflow completion, human handoff rate, action failure rate and policy-answer accuracy. |
+
+# 16. P1 acceptance criteria
+
+Admins can configure multiple properties, buildings, units, residents and community policies.
+
+Residents can onboard through the Resident App and submit required documents.
+
+The AI can retrieve and explain property-specific policies, including pet, parking and renovation rules.
+
+Residents can raise maintenance requests using text, voice or images.
+
+The AI can classify issues, identify urgency and create appropriate work orders.
+
+The platform can recommend or allocate staff using configured skills and availability.
+
+Residents can register visitors and receive access confirmations through supported integrations.
+
+The AI can manage complaints, route them and monitor configured SLAs.
+
+Staff can receive tasks, update progress and submit completion evidence.
+
+Admins can review agent decisions, approve exceptions and audit actions.
+
+Residents can track requests and receive updates without contacting the admin for every status change.
+
+# 17. Suggested P1 demonstration storyline
+
+Demonstrate one connected resident journey rather than five disconnected feature demos:
+
+A new resident asks what documents are required and uploads a tenancy contract and Emirates ID. The Onboarding Agent extracts details and creates the onboarding case.
+
+The resident asks about keeping a pet. The Policy Agent retrieves the building's rules and initiates the approval process.
+
+The resident books a move-in slot. The agent checks availability, coordinates lift access and creates preparation tasks.
+
+The resident reports an AC issue with a photo. The Maintenance Agent identifies the issue, creates a work order and allocates a technician.
+
+The technician completes the repair. The Work Order Agent checks evidence, updates the resident and requests confirmation.
+
+The resident registers a visitor. The Visitor Agent checks requirements, registers the guest and coordinates with security.
+
+The admin monitors the journey in the Agent Centre, reviewing completed actions, pending approvals, exceptions and operational performance.
+
+# 18. Recommended product scope
+
+Keep P1 focused on five operational agents plus the shared Policy & Knowledge capability. This creates a strong, demonstrable AI product without attempting to automate every aspect of community living in the first release.
+
+| **Release** | **What it proves** |
+| --- | --- |
+| P1 — Core Operations | AI can onboard residents, understand community rules, coordinate maintenance, manage access and execute service workflows. |
+| P2 — Community Experience | AI can manage lifestyle services, amenities, deliveries, payments and move-out journeys. |
+
+**Product positioning: **An AI-operated community services platform where residents interact through a simple app, while intelligent agents coordinate the people, processes and systems behind the experience.
+
+Product Requirements Document  •  Draft
