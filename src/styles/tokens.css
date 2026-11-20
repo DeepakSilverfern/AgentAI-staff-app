@@ -1,0 +1,333 @@
+/*
+ * Design tokens: built from docs/design-tokens.md (source: docs/mockup/resident-services-mockup.html).
+ * Do not invent values. To change a value, change docs/design-tokens.md first.
+ *
+ * Theme: <html data-theme="light|dark">. Without the attribute the OS preference applies.
+ * [data-theme-scope="light|dark"] applies one theme to a subtree (component demo page).
+ * Every theme difference is expressed as a variable here, so components never branch on theme.
+ * Phone chrome values (screen, bars, tabs, my bubble) come from the mockup CSS: .screen, .apphead, .tabbar, .msg.me.
+ */
+
+:root,
+[data-theme-scope='light'] {
+  /* Colour roles: light */
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --sunk: #f7f9fc;
+  --ink: #0f1b2d;
+  --muted: #5b6b82;
+  --line: #e1e7ef;
+  --primary: #16325c;
+  --on-primary: #ffffff;
+  --primary-soft: #e8eef7;
+  --agent: #b08a47;
+  --agent-soft: #f7f1e6;
+  --agent-ink: #6f5320;
+  --danger: #c0392b;
+  --danger-soft: #fcebe9;
+  --success: #1f7a4d;
+  --success-soft: #e6f4ec;
+  --frame: #0f1b2d;
+
+  /* Typography */
+  --font-display: var(--font-jakarta), var(--font-arabic-display), 'Segoe UI', system-ui, sans-serif;
+  --font-body: var(--font-inter), var(--font-arabic), 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Surfaces and effects (light) */
+  --page-bg: var(--bg);
+  --card-bg: var(--surface);
+  --card-border: var(--line);
+  --card-shadow: 0 1px 2px rgba(15, 27, 45, 0.04);
+  --float-shadow: 0 24px 60px -20px rgba(15, 27, 45, 0.45);
+  --float-bg: var(--surface);
+  --float-border: var(--line);
+  --topbar-bg: var(--surface);
+  --topbar-border: var(--line);
+  --topbar-blur: none;
+  --mark-bg: var(--primary);
+
+  /* Primary action */
+  --primary-action-bg: var(--primary);
+  --primary-action-border: var(--primary);
+  --primary-action-ink: var(--on-primary);
+  --primary-action-shadow: none;
+
+  /* Secondary button */
+  --btn-bg: var(--surface);
+  --btn-border: var(--line);
+  --btn-border-hover: var(--muted);
+
+  /* Inputs */
+  --input-bg: var(--surface);
+  --input-border: var(--line);
+
+  /* Chips */
+  --chip-border: var(--primary);
+  --chip-ink: var(--primary);
+  --chip-bg: transparent;
+  --chip-bg-hover: var(--primary-soft);
+
+  /* Pills */
+  --pill-info-bg: var(--primary-soft);
+  --pill-info-ink: var(--primary);
+  --pill-success-bg: var(--success-soft);
+  --pill-success-ink: var(--success);
+  --pill-danger-bg: var(--danger-soft);
+  --pill-danger-ink: var(--danger);
+  --pill-agent-bg: var(--agent-soft);
+  --pill-agent-ink: var(--agent-ink);
+
+  /* Count badge */
+  --count-bg: var(--agent);
+  --count-ink: #ffffff;
+
+  /* KPI */
+  --kpi-ink: var(--ink);
+  --kpi-ink-gradient: none;
+
+  /* Sidebar current item */
+  --nav-current-bg: var(--surface);
+  --nav-current-ink: var(--ink);
+  --nav-current-shadow: 0 0 0 1px var(--line);
+
+  /* Agent trace details box */
+  --trace-box-bg: var(--agent-soft);
+
+  /* Banner */
+  --banner-bg: var(--danger-soft);
+  --banner-border: transparent;
+
+  /* Inner box */
+  --inner-bg: var(--sunk);
+  --inner-border: var(--line);
+
+  /* Toast */
+  --toast-bg: var(--ink);
+  --toast-ink: var(--surface);
+
+  /* Floating mic button */
+  --fab-shadow: 0 12px 28px -10px rgba(15, 27, 45, 0.55);
+
+  /* Scrim */
+  --scrim: rgba(10, 25, 26, 0.35);
+
+  /* Recording ring */
+  --ring-from: rgba(192, 57, 43, 0.45);
+  --ring-to: rgba(192, 57, 43, 0);
+
+
+  /* Phone app chrome (mockup .screen/.log, .apphead/.tabbar/.composer, .msg.me, .tabbar .dot) */
+  --screen-bg: var(--sunk);
+  --bar-bg: var(--surface);
+  --bar-border: var(--line);
+  --tab-ink: var(--muted);
+  --tab-current-ink: var(--primary);
+  --tab-badge-bg: var(--danger);
+  --tab-badge-ink: #ffffff;
+  --me-bubble-bg: var(--primary);
+  --me-bubble-ink: var(--on-primary);
+  --me-bubble-shadow: none;
+  /* Play button inside my bubble (mockup .mplay.inv) */
+  --inv-play-bg: rgba(255, 255, 255, 0.18);
+  --inv-play-bg-hover: rgba(255, 255, 255, 0.3);
+  /* Bottom sheet */
+  --sheet-bg: var(--surface);
+
+  color-scheme: light;
+}
+
+/* Dark values. Two selectors: OS preference (unless the user picked light) and explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #070b14;
+    --surface: #0e1526;
+    --sunk: #0a101e;
+    --ink: #e8edf7;
+    --muted: #8d99b5;
+    --line: #1d2742;
+    --primary: #5b8cff;
+    --on-primary: #ffffff;
+    --primary-soft: #17234b;
+    --agent: #f5b95a;
+    --agent-soft: #2a2013;
+    --agent-ink: #f7cd86;
+    --danger: #ff7a6b;
+    --danger-soft: #3a1a1d;
+    --success: #4ade9a;
+    --success-soft: #0f2e23;
+    --frame: #000000;
+
+    --page-bg: radial-gradient(1100px 560px at 8% -12%, rgba(91, 140, 255, 0.16), transparent 62%),
+      radial-gradient(900px 520px at 100% -5%, rgba(123, 92, 255, 0.1), transparent 60%), var(--bg);
+    --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)), var(--surface);
+    --card-border: rgba(255, 255, 255, 0.07);
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+    --float-bg: #0e1526;
+    --float-border: rgba(255, 255, 255, 0.08);
+    --topbar-bg: rgba(10, 16, 30, 0.78);
+    --topbar-border: rgba(255, 255, 255, 0.06);
+    --topbar-blur: blur(14px);
+    --mark-bg: linear-gradient(135deg, #5b8cff, #7a5cff);
+
+    --primary-action-bg: linear-gradient(135deg, #5b8cff, #7a5cff);
+    --primary-action-border: transparent;
+    --primary-action-ink: #ffffff;
+    --primary-action-shadow: 0 8px 22px -10px rgba(98, 120, 255, 0.75);
+
+    --btn-bg: rgba(255, 255, 255, 0.03);
+    --btn-border: rgba(255, 255, 255, 0.09);
+    --btn-border-hover: rgba(91, 140, 255, 0.55);
+
+    --input-bg: #0a101e;
+    --input-border: rgba(255, 255, 255, 0.1);
+
+    --chip-border: rgba(91, 140, 255, 0.45);
+    --chip-ink: #9db8ff;
+    --chip-bg: rgba(91, 140, 255, 0.06);
+    --chip-bg-hover: rgba(91, 140, 255, 0.16);
+
+    --pill-info-bg: rgba(91, 140, 255, 0.14);
+    --pill-info-ink: #9db8ff;
+    --pill-success-bg: rgba(74, 222, 154, 0.12);
+    --pill-success-ink: #6ee7b0;
+    --pill-danger-bg: rgba(255, 122, 107, 0.13);
+    --pill-danger-ink: #ff9a8e;
+    --pill-agent-bg: rgba(245, 185, 90, 0.12);
+    --pill-agent-ink: #f7cd86;
+
+    --count-bg: #f5b95a;
+    --count-ink: #1a1205;
+
+    --kpi-ink: transparent;
+    --kpi-ink-gradient: linear-gradient(180deg, #ffffff, #afc3f5);
+
+    --nav-current-bg: rgba(91, 140, 255, 0.12);
+    --nav-current-ink: #ffffff;
+    --nav-current-shadow: inset 3px 0 0 #5b8cff;
+
+    --trace-box-bg: rgba(245, 185, 90, 0.08);
+
+    --banner-bg: rgba(255, 122, 107, 0.12);
+    --banner-border: rgba(255, 122, 107, 0.25);
+
+    --inner-bg: rgba(255, 255, 255, 0.025);
+    --inner-border: rgba(255, 255, 255, 0.06);
+
+    --toast-bg: #e8edf7;
+    --toast-ink: #0a101e;
+
+    --fab-shadow: 0 12px 30px -8px rgba(98, 120, 255, 0.8);
+
+
+    --screen-bg: #0a0f1c;
+    --bar-bg: #0e1526;
+    --bar-border: rgba(255, 255, 255, 0.06);
+    --tab-ink: var(--muted);
+    --tab-current-ink: #9db8ff;
+    --tab-badge-bg: var(--danger);
+    --tab-badge-ink: #ffffff;
+    --me-bubble-bg: linear-gradient(135deg, #5b8cff, #7a5cff);
+    --me-bubble-ink: #ffffff;
+    --me-bubble-shadow: 0 8px 20px -12px rgba(98, 120, 255, 0.8);
+    --sheet-bg: #0e1526;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'],
+[data-theme-scope='dark'] {
+  --bg: #070b14;
+  --surface: #0e1526;
+  --sunk: #0a101e;
+  --ink: #e8edf7;
+  --muted: #8d99b5;
+  --line: #1d2742;
+  --primary: #5b8cff;
+  --on-primary: #ffffff;
+  --primary-soft: #17234b;
+  --agent: #f5b95a;
+  --agent-soft: #2a2013;
+  --agent-ink: #f7cd86;
+  --danger: #ff7a6b;
+  --danger-soft: #3a1a1d;
+  --success: #4ade9a;
+  --success-soft: #0f2e23;
+  --frame: #000000;
+
+  --page-bg: radial-gradient(1100px 560px at 8% -12%, rgba(91, 140, 255, 0.16), transparent 62%),
+    radial-gradient(900px 520px at 100% -5%, rgba(123, 92, 255, 0.1), transparent 60%), var(--bg);
+  --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)), var(--surface);
+  --card-border: rgba(255, 255, 255, 0.07);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+  --float-bg: #0e1526;
+  --float-border: rgba(255, 255, 255, 0.08);
+  --topbar-bg: rgba(10, 16, 30, 0.78);
+  --topbar-border: rgba(255, 255, 255, 0.06);
+  --topbar-blur: blur(14px);
+  --mark-bg: linear-gradient(135deg, #5b8cff, #7a5cff);
+
+  --primary-action-bg: linear-gradient(135deg, #5b8cff, #7a5cff);
+  --primary-action-border: transparent;
+  --primary-action-ink: #ffffff;
+  --primary-action-shadow: 0 8px 22px -10px rgba(98, 120, 255, 0.75);
+
+  --btn-bg: rgba(255, 255, 255, 0.03);
+  --btn-border: rgba(255, 255, 255, 0.09);
+  --btn-border-hover: rgba(91, 140, 255, 0.55);
+
+  --input-bg: #0a101e;
+  --input-border: rgba(255, 255, 255, 0.1);
+
+  --chip-border: rgba(91, 140, 255, 0.45);
+  --chip-ink: #9db8ff;
+  --chip-bg: rgba(91, 140, 255, 0.06);
+  --chip-bg-hover: rgba(91, 140, 255, 0.16);
+
+  --pill-info-bg: rgba(91, 140, 255, 0.14);
+  --pill-info-ink: #9db8ff;
+  --pill-success-bg: rgba(74, 222, 154, 0.12);
+  --pill-success-ink: #6ee7b0;
+  --pill-danger-bg: rgba(255, 122, 107, 0.13);
+  --pill-danger-ink: #ff9a8e;
+  --pill-agent-bg: rgba(245, 185, 90, 0.12);
+  --pill-agent-ink: #f7cd86;
+
+  --count-bg: #f5b95a;
+  --count-ink: #1a1205;
+
+  --kpi-ink: transparent;
+  --kpi-ink-gradient: linear-gradient(180deg, #ffffff, #afc3f5);
+
+  --nav-current-bg: rgba(91, 140, 255, 0.12);
+  --nav-current-ink: #ffffff;
+  --nav-current-shadow: inset 3px 0 0 #5b8cff;
+
+  --trace-box-bg: rgba(245, 185, 90, 0.08);
+
+  --banner-bg: rgba(255, 122, 107, 0.12);
+  --banner-border: rgba(255, 122, 107, 0.25);
+
+  --inner-bg: rgba(255, 255, 255, 0.025);
+  --inner-border: rgba(255, 255, 255, 0.06);
+
+  --toast-bg: #e8edf7;
+  --toast-ink: #0a101e;
+
+  --fab-shadow: 0 12px 30px -8px rgba(98, 120, 255, 0.8);
+
+
+  --screen-bg: #0a0f1c;
+  --bar-bg: #0e1526;
+  --bar-border: rgba(255, 255, 255, 0.06);
+  --tab-ink: var(--muted);
+  --tab-current-ink: #9db8ff;
+  --tab-badge-bg: var(--danger);
+  --tab-badge-ink: #ffffff;
+  --me-bubble-bg: linear-gradient(135deg, #5b8cff, #7a5cff);
+  --me-bubble-ink: #ffffff;
+  --me-bubble-shadow: 0 8px 20px -12px rgba(98, 120, 255, 0.8);
+  --sheet-bg: #0e1526;
+
+  color-scheme: dark;
+}

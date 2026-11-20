@@ -1,0 +1,88 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+    /* My tasks has its own pull-to-refresh; stop the browser's from reloading the whole page. */
+    overscroll-behavior-y: contain;
+  }
+  body,
+  [data-theme-scope] {
+    background: var(--page-bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    font: 15px/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Dark-mode KPI numbers use gradient text; light keeps plain ink. */
+  .kpi-number {
+    color: var(--kpi-ink);
+    background-image: var(--kpi-ink-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  /* Light: solid primary. Dark: the gradient from the tokens. Used by my chat bubble. */
+  .paint-me {
+    background: var(--me-bubble-bg);
+    color: var(--me-bubble-ink);
+    box-shadow: var(--me-bubble-shadow);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .topbar-blur {
+    backdrop-filter: var(--topbar-blur);
+    -webkit-backdrop-filter: var(--topbar-blur);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-safe-only {
+      animation: none !important;
+    }
+  }
+}
