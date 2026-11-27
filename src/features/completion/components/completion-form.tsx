@@ -55,7 +55,7 @@ export function CompletionForm({ taskId }: CompletionFormProps) {
     <EvidencePhotoTile
       inputRef={inputs[kind]}
       highlighted={flash === kind}
-      labels={{ add, taken, savedOffline: t('savedOffline') }}
+      labels={{ add, taken, savedOffline: t('savedOffline'), added: t('added'), tapToAdd: t('tapToAdd') }}
       state={c.photoState(kind)}
       preview={c.preview(kind)}
       onCapture={(file) => void c.capture(kind, file)}
@@ -64,8 +64,14 @@ export function CompletionForm({ taskId }: CompletionFormProps) {
   );
 
   return (
-    <Card title={t('title')} aria-label={t('title')}>
-      <div className="flex flex-wrap gap-2">
+    // Mockup .nextcard.complete2: primary-line card, two evidence tiles, notes, full-width primary button.
+    <Card
+      aria-label={t('title')}
+      className="!border-[1.5px] !border-primary-line [background:linear-gradient(135deg,var(--trace-box-bg),var(--surface)_70%)]"
+    >
+      <h4 className="font-display text-section font-extrabold tracking-[-0.015em]">{t('title')}</h4>
+      <p className="mb-3.5 mt-0.5 text-small text-muted">{t('evidenceHint')}</p>
+      <div className="grid grid-cols-2 gap-2.5">
         {tile('before_photo', t('addBefore'), t('before'))}
         {tile('after_photo', t('addAfter'), t('after'))}
       </div>
@@ -80,7 +86,7 @@ export function CompletionForm({ taskId }: CompletionFormProps) {
       />
       </div>
       {!c.submitting && <MissingEvidenceBox title={t('missingTitle')} items={c.missing} />}
-      <Button variant="primary" className="mt-3 w-full" onClick={() => void c.submit()} disabled={c.submitting}>
+      <Button variant="primary" className="mt-3.5 w-full" onClick={() => void c.submit()} disabled={c.submitting}>
         {c.submitting ? t('submitting') : t('submit')}
       </Button>
       {c.submitting && (

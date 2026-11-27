@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { InstallHint, StaffPageHeader, StaffShell, SyncStatus, ThemeToggle } from '@/components/layout';
+import { InstallHint, StaffPageHeader, StaffShell, SyncStatus, ThemeToggle, UserMenu } from '@/components/layout';
 import {
   AgentTrace,
   Banner,
@@ -20,16 +20,74 @@ import {
   Textarea,
   Toast,
 } from '@/components/ui';
-import { MicButton, MuteToggle, PlayButton, STAFF_SUGGESTIONS, VoiceAssistantSheet, type VoiceState } from '@/components/voice';
+import { AskAiDialog, AskAiFab, AskAiMessageView, MicButton, MuteToggle, PlayButton, STAFF_SUGGESTIONS, type AskAiDialogLabels, type AskAiMessage, type VoiceState } from '@/components/voice';
 import { EvidencePhotoTile, MissingEvidenceBox, NotesField } from '@/features/completion';
 import { BriefingCard, Timeline } from '@/features/task-detail';
-import { OnShiftCard, TaskCard } from '@/features/tasks';
-import { isDone } from '@/lib/task-tones';
+import { JobStepper } from '@/features/task-detail';
+import { HowItWorksCard, OnShiftCard, TaskCard, TaskListPanel, UpNextCard } from '@/features/tasks';
+import en from '@/messages/en.json';
+import { isDone, statusKey, statusTone } from '@/lib/task-tones';
 import { DEMO_NOW, mockupTasks, stateTasks, workOrderSteps } from './demo-data';
 
 type Theme = 'light' | 'dark';
 
 const cardLabels = { completed: 'Completed', new: 'New' };
+/** The design's status labels ("Assigned" -> "To do"), as the app shows them. */
+const demoStatus = (status: string) => {
+  const key = statusKey(status);
+  return key ? en.status[key] : status;
+};
+
+const ASK_AI_LABELS: AskAiDialogLabels = {
+  title: 'Ask AI',
+  statusIdle: 'Online · type or speak',
+  statusListening: 'Listening…',
+  statusThinking: 'Thinking…',
+  statusSpeaking: 'Speaking…',
+  context: 'Your tickets, briefings and job updates',
+  greeting: 'How can I help, Ravi?',
+  intro: 'Speak or type. Anything you can tap in this portal, you can ask for here.',
+  introTypeOnly: 'Type your request. Anything you can tap in this portal, you can ask for here.',
+  listening: 'Listening… pause when you’re done',
+  thinking: 'Working on it…',
+  close: 'Close',
+  micStart: 'Speak',
+  micStop: 'Stop listening',
+  typePlaceholder: 'Type your request. AI will handle the rest',
+  send: 'Send',
+  trySaying: 'Try',
+  mute: 'Mute voice replies',
+  unmute: 'Unmute voice replies',
+  play: 'Read this aloud',
+  stop: 'Stop reading',
+  sentByVoice: 'Sent by voice',
+  completedSteps: (n) => `Completed ${n} step${n === 1 ? '' : 's'}`,
+  yes: 'Yes',
+  no: 'No',
+  idChecked: 'ID checked',
+  cancel: 'Cancel',
+  sayYesNo: 'or say “yes” or “no”',
+  sayIdChecked: 'or say “ID checked”',
+};
+
+/** A conversation for the Ask AI demo: one reply with the agent and its steps, one plain reply (no agent sent). */
+const ASK_AI_THREAD: AskAiMessage[] = [
+  { id: 'd1', from: 'me', text: 'Open my next ticket', voice: true },
+  {
+    id: 'd2',
+    from: 'ai',
+    agent: 'Work order agent',
+    steps: [
+      { stage: 'understand', text: 'Open my next ticket' },
+      { stage: 'check', text: 'Get my tasks', source: 'Work order MNT-2384' },
+      { stage: 'execute', text: 'Open task' },
+      { stage: 'follow_through', text: 'Notify resident failed (offline)', error: true },
+    ],
+    text: 'Opened MNT-2384: Thermostat not responding in bedroom at A-0907. Resident is home after 6 PM.',
+  },
+  { id: 'd3', from: 'me', text: 'I’m on my way' },
+  { id: 'd4', from: 'ai', text: 'Marked on your way to A-0907. The resident has been told.' },
+];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -72,6 +130,8 @@ function MyTasksScreen({ install, offline }: { install?: boolean; offline?: bool
   return (
     <StaffShell
       fill="parent"
+      brand={{ name: 'Resident Services', portal: 'Staff portal', href: '#' }}
+      context="Marina Crest Residences"
       toolbar={<Toolbar pending={offline ? 2 : 0} online={!offline} />}
       notices={
         install ? (
@@ -84,27 +144,55 @@ function MyTasksScreen({ install, offline }: { install?: boolean; offline?: bool
         ) : undefined
       }
     >
-      <StaffPageHeader title="My tasks" subtitle="Ravi Kumar, Technician" />
       <PullToRefresh onRefresh={() => new Promise((r) => setTimeout(r, 800))} labels={{ pull: 'Pull to refresh', release: 'Release to refresh', refreshing: 'Refreshing…' }}>
-        <div className="flex flex-col gap-3 px-4 pt-4" onClickCapture={(e) => e.preventDefault()}>
-          {offline && <Banner tone="agent">Offline. Showing tasks saved at 08:56.</Banner>}
-          <OnShiftCard openCount={tasks.filter((t) => !isDone(t.status)).length} details={offline ? null : '07:00–16:00 · Tower A'} labels={{ title: 'On shift', open: (n) => `${n} open` }} />
-          {tasks.map((task) => (
-            <div key={task.id} onClick={() => setSeen((s) => new Set([...s, task.id]))}>
-              <TaskCard
-                task={task}
-                href="#"
-                isNew={task.status !== 'Closed' && !seen.has(task.id)}
-                savedOffline={offline && task.id === tasks[0]?.id}
-                labels={{ ...cardLabels, savedOffline: 'Saved offline' }}
-                now={DEMO_NOW}
-              />
-            </div>
-          ))}
+        {offline && <Banner tone="agent">Offline. Showing tickets saved at 08:56.</Banner>}
+        <div className="flex flex-col gap-6" onClickCapture={(e) => e.preventDefault()}>
+          <div onClickCapture={(e) => setSeen((s) => new Set([...s, ...tasksUnder(e.target, tasks)]))}>
+            <TaskListPanel
+              tasks={tasks}
+              statusLabel={demoStatus}
+              name="Ravi Kumar"
+              details={offline ? null : 'Technician · Tower A'}
+              onShift={offline ? null : true}
+              isNew={(task) => task.status !== 'Closed' && !seen.has(task.id)}
+              unsynced={new Set(offline && tasks[0] ? [tasks[0].id] : [])}
+              labels={PANEL_LABELS}
+              now={DEMO_NOW}
+            />
+          </div>
+          <StaffPageHeader title="Good morning, Ravi" subtitle={`You have ${tasks.filter((t) => !isDone(t.status)).length} open tickets today · Shift 07:00–16:00`} className="!mb-0" />
+          {tasks[0] && (
+            <UpNextCard
+              task={tasks[0]}
+              href="#"
+              briefing="Resident works days, home after 6 PM. Door code shared with the concierge."
+              labels={{ upNext: 'Up next', open: 'Open ticket', aiBriefing: 'AI briefing' }}
+            />
+          )}
         </div>
       </PullToRefresh>
     </StaffShell>
   );
+}
+
+const PANEL_LABELS = {
+  title: 'My tickets',
+  onShift: 'On shift',
+  offShift: 'Off shift',
+  openTab: 'Open tickets',
+  closedTab: 'Closed',
+  emptyOpen: 'No open tickets. You’re all caught up.',
+  emptyClosed: 'No closed tickets yet.',
+  completed: 'Completed',
+  new: 'New',
+  savedOffline: 'Saved offline',
+};
+
+/** Ids of the task rows a click landed in (demo: clears the New dot like opening the task would). */
+function tasksUnder(target: EventTarget, tasks: { id: string; reference: string }[]): string[] {
+  const row = (target as HTMLElement).closest?.('[data-task]');
+  const ref = row?.getAttribute('data-task');
+  return tasks.filter((t) => t.reference === ref).map((t) => t.id);
 }
 
 const BRIEFING_LABELS = {
@@ -147,7 +235,7 @@ function Gallery({ theme }: { theme: Theme }) {
   const [dialog, setDialog] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [voice, setVoice] = useState<{ open: boolean; state: VoiceState }>({ open: false, state: 'idle' });
+  const [voice, setVoice] = useState<{ open: boolean; state: VoiceState; thread?: boolean }>({ open: false, state: 'idle' });
   const [demoMuted, setDemoMuted] = useState(false);
 
   return (
@@ -164,15 +252,22 @@ function Gallery({ theme }: { theme: Theme }) {
         </Row>
       </Card>
 
+      <Card variant="panel" title="Account menu (avatar: Profile, Log out)">
+        <Row>
+          <UserMenu name="Ravi Kumar" detail="Marina Crest Residences" portal="Staff portal" profileHref="/profile" onLogOut={() => undefined} labels={{ account: 'Account', profile: 'Profile', logOut: 'Log out' }} />
+        </Row>
+      </Card>
+
       <Card variant="panel" title="Pills">
         <Row>
           <Pill tone="danger">P1</Pill>
           <Pill tone="agent">P2</Pill>
           <Pill>P3</Pill>
-          <Pill tone="info">Assigned</Pill>
-          <Pill tone="info">In progress</Pill>
-          <Pill tone="danger">Reopened</Pill>
-          <Pill tone="success">Awaiting confirmation</Pill>
+          {['Assigned', 'En route', 'In progress', 'Reopened', 'Awaiting confirmation', 'Closed'].map((status) => (
+            <Pill key={status} tone={statusTone(status)}>
+              {demoStatus(status)}
+            </Pill>
+          ))}
           <Pill tone="success">3 open</Pill>
           <Pill tone="agent">Briefing from Work Order agent</Pill>
         </Row>
@@ -205,19 +300,19 @@ function Gallery({ theme }: { theme: Theme }) {
         </Row>
       </Card>
 
-      <Card variant="panel" title="Task notifications (install hint)">
+      <Card variant="panel" title="Ticket notifications (install hint)">
         <div className="flex flex-col gap-3">
           <InstallHint
             platform="prompt"
             onInstall={() => undefined}
             onDismiss={() => undefined}
-            labels={{ title: 'Get notified about new tasks', body: 'We’ll tell you when a task is assigned or reassigned to you.', install: 'Turn on', dismiss: 'Not now' }}
+            labels={{ title: 'Get notified about new tickets', body: 'We’ll tell you when a ticket is assigned or reassigned to you.', install: 'Turn on', dismiss: 'Not now' }}
           />
           <InstallHint
             platform="ios"
             onDismiss={() => undefined}
             labels={{
-              title: 'Get notified about new tasks',
+              title: 'Get notified about new tickets',
               body: 'On iPhone, notifications only work from the home screen app. Tap Share, then Add to Home Screen, and open Staff Portal from there.',
               install: 'Turn on',
               dismiss: 'Not now',
@@ -226,23 +321,42 @@ function Gallery({ theme }: { theme: Theme }) {
         </div>
       </Card>
 
-      <Card variant="panel" title="Task cards">
+      <Card variant="panel" title="Ticket cards">
         <div className="flex flex-col gap-3">
           {stateTasks.map((task, i) => (
-            <TaskCard key={task.id} task={task} href="#" isNew={i === 0} savedOffline={i === 1} labels={{ ...cardLabels, savedOffline: 'Saved offline' }} now={DEMO_NOW} />
+            <TaskCard key={task.id} task={task} href="#" isNew={i === 0} savedOffline={i === 1} labels={{ ...cardLabels, savedOffline: 'Saved offline' }} statusLabel={demoStatus(task.status)} now={DEMO_NOW} />
           ))}
         </div>
       </Card>
 
-      <Card variant="panel" title="On-shift card">
+      <Card variant="panel" title="On-shift head">
+        <OnShiftCard name="Ravi Kumar" details="Technician · Tower A" onShift labels={{ title: 'On shift', offShift: 'Off shift' }} />
+        <OnShiftCard name="Joseph Mensah" details="Technician · Tower B" onShift={false} labels={{ title: 'On shift', offShift: 'Off shift' }} />
+        <OnShiftCard name="Sara Ibrahim" labels={{ title: 'On shift', offShift: 'Off shift' }} />
+      </Card>
+
+      <Card variant="panel" title="Job stepper">
         <div className="flex flex-col gap-3">
-          <OnShiftCard openCount={3} details="07:00–16:00 · Tower A" labels={{ title: 'On shift', open: (n) => `${n} open` }} />
-          <OnShiftCard openCount={0} labels={{ title: 'On shift', open: (n) => `${n} open` }} />
+          {['Assigned', 'En route', 'In progress', 'Awaiting confirmation'].map((status) => (
+            <JobStepper key={status} status={status} labels={{ progress: 'Job progress', todo: 'To do', onTheWay: 'On the way', working: 'Working', done: 'Done' }} />
+          ))}
         </div>
+      </Card>
+
+      <Card variant="panel" title="How a ticket works">
+        <HowItWorksCard
+          title="How a ticket works"
+          steps={[
+            { title: 'Open the ticket', body: 'Read the AI briefing: where, when and what to bring.' },
+            { title: 'Update as you go', body: 'Tap “I’m on my way”, then “Start work”. The resident is kept informed.' },
+            { title: 'Finish with evidence', body: 'Add before and after photos and a short note, then mark it complete.' },
+          ]}
+        />
       </Card>
 
       <Card variant="panel" title="Agent trace">
         <AgentTrace steps={workOrderSteps} source="Maintenance SLA v2, §3" live={false} />
+        <AgentTrace steps={workOrderSteps} source="Maintenance SLA v2, §3" live={false} variant="steps" />
         <AgentTrace steps={workOrderSteps.slice(0, 3)} live />
       </Card>
 
@@ -286,10 +400,10 @@ function Gallery({ theme }: { theme: Theme }) {
 
       <Card variant="panel" title="Banners, empty and loading">
         <Banner>Water leak reported on floor 12. Stay clear of the lift lobby.</Banner>
-        <Banner tone="agent">Offline. Showing tasks saved at 08:56.</Banner>
-        <EmptyState>No tasks assigned to you right now.</EmptyState>
+        <Banner tone="agent">Offline. Showing tickets saved at 08:56.</Banner>
+        <EmptyState>No open tickets. You’re all caught up.</EmptyState>
         <div className="mt-3 flex flex-col gap-2">
-          <Skeleton className="h-4 w-full" label="Loading your tasks" />
+          <Skeleton className="h-4 w-full" label="Loading your tickets" />
           <Skeleton className="h-4 w-[60%]" />
         </div>
       </Card>
@@ -354,21 +468,38 @@ function Gallery({ theme }: { theme: Theme }) {
           <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
           <MicButton listening={voice.state === 'listening'} onClick={() => setVoice((v) => ({ ...v, state: v.state === 'listening' ? 'idle' : 'listening' }))} />
           <MicButton size="fab" listening={false} onClick={() => setVoice({ open: true, state: 'listening' })} labels={{ start: 'Open voice assistant', stop: 'Stop listening' }} />
+          <AskAiFab
+            listening={voice.state === 'listening'}
+            onOpen={() => setVoice({ open: true, state: 'idle' })}
+            onSpeak={() => setVoice({ open: true, state: 'listening' })}
+            labels={{ title: 'Ask AI', hint: 'Type or speak', open: 'Open voice assistant', speak: 'Speak', stop: 'Stop listening' }}
+          />
           <MuteToggle muted={false} onToggle={() => undefined} />
           <Button onClick={() => setVoice({ open: true, state: 'idle' })}>Open voice assistant</Button>
         </Row>
-        <VoiceAssistantSheet
+        <div className="mt-4 flex flex-col gap-5 rounded-panel bg-sunk p-4">
+          {ASK_AI_THREAD.map((m) => (
+            <AskAiMessageView key={m.id} message={m} initials="RK" labels={ASK_AI_LABELS} playing={playing && m.id === 'd2'} onTogglePlay={m.from === 'ai' ? () => setPlaying((p) => !p) : undefined} />
+          ))}
+        </div>
+        <Row>
+          <Button onClick={() => setVoice({ open: true, state: 'idle', thread: false })}>Open Ask AI (empty)</Button>
+          <Button onClick={() => setVoice({ open: true, state: 'idle', thread: true })}>Open Ask AI (conversation)</Button>
+        </Row>
+        <AskAiDialog
           open={voice.open}
-          onClose={() => setVoice({ open: false, state: 'idle' })}
+          onClose={() => setVoice({ open: false, state: 'idle', thread: false })}
           state={voice.state}
-          heard={voice.state === 'listening' ? 'open my next task' : undefined}
+          messages={voice.thread ? ASK_AI_THREAD : []}
+          initials="RK"
           onMic={() => setVoice((v) => ({ ...v, state: v.state === 'listening' ? 'idle' : 'listening' }))}
-          onCommand={() => setVoice({ open: true, state: 'idle' })}
+          onCommand={() => setVoice((v) => ({ ...v, thread: true }))}
           suggestions={STAFF_SUGGESTIONS}
           muted={demoMuted}
           onToggleMute={() => setDemoMuted((m) => !m)}
-          replyPlaying={playing}
-          onToggleReply={() => setPlaying((p) => !p)}
+          playingId={playing ? 'd2' : null}
+          onTogglePlay={() => setPlaying((p) => !p)}
+          labels={ASK_AI_LABELS}
         />
       </Card>
     </div>

@@ -93,6 +93,8 @@ describe('useVoiceAssistant', () => {
     expect(commands[0]).toEqual({ text: 'Open my next task', screenContext: { screen: 'tasks' } });
     expect(push).toHaveBeenCalledWith(`/tasks/${W1}`);
     expect(spoken).toEqual([answer.reply]);
+    // No agent or trace in the result: no name row, no steps pill.
+    expect(result.current.messages.at(-1)).toMatchObject({ from: 'ai', agent: null, steps: [] });
   });
 
   it('“Read the briefing”: reads the full briefing for the open task', async () => {
@@ -146,6 +148,40 @@ describe('useVoiceAssistant', () => {
     await act(async () => result.current.run('Mark complete'));
     expect(push).toHaveBeenCalledWith('/');
     await waitFor(async () => expect((await offlineDb().drafts.get(W1))?.completedAt).toBeGreaterThan(0));
+  });
+
+  it('keeps a log: my words, then the reply with the agent and steps when the backend sends them', async () => {
+    answer = {
+      command: 'open_task',
+      reply: 'Opened MNT-2442.',
+      agent: { id: 'work_order', name: 'Work Order agent', short: 'Work order' },
+      trace: [
+        { stage: 'lookup', tool: 'get_my_tasks', status: 'ok', source: 'Work order MNT-2442' },
+        { stage: 'act', tool: 'open_task', status: 'ok' },
+      ],
+      sources: ['Work order MNT-2442'],
+      actions: [{ type: 'open_task', workOrderId: W1, reference: 'MNT-2442' }],
+    };
+    const { result } = setup();
+    await act(async () => result.current.run('Open my next task'));
+    expect(result.current.messages).toMatchObject([
+      { from: 'me', text: 'Open my next task', voice: false },
+      {
+        from: 'ai',
+        text: 'Opened MNT-2442.',
+        agent: 'Work order agent',
+        steps: [
+          { stage: 'check', text: 'Get my tasks', error: false, source: 'Work order MNT-2442' },
+          { stage: 'execute', text: 'Open task', error: false, source: null },
+        ],
+        source: null,
+        confirm: null,
+      },
+    ]);
+
+    answer = { command: null, reply: 'Approve it?', status: 'needs_confirmation', confirmation: { kind: 'approval' }, actions: [], agent: null, trace: [] };
+    await act(async () => result.current.run('Approve it'));
+    expect(result.current.messages.at(-1)).toMatchObject({ from: 'ai', text: 'Approve it?', agent: null, steps: [], confirm: 'approval' });
   });
 
   it('stays quiet when muted, but the play button still reads the reply', async () => {

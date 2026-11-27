@@ -4,6 +4,7 @@ Clients authenticate with the same access JWT as HTTP using `auth.token`. The se
 
 - `file:uploaded`: `{ propertyId, id }` to the uploading user.
 - `policy.draft_ready`: `{ propertyId, draftId, suggestedPolicyId, questions }` to policy admins.
+- `policy.draft_failed`: `{ propertyId, draftId }` to policy admins when the policy agent can't read an uploaded document. The draft's status becomes `Failed`; upload the document again.
 - `policy:published`: `{ propertyId, policyId, versionId }` to the property.
 - `approval:requested`: `{ propertyId, approvalId, kind, title }` to eligible approvers.
 - `approval:decided`: `{ propertyId, approvalId, kind, status, targetId }` to the resident.

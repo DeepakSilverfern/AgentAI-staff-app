@@ -34,6 +34,15 @@ describe('AgentTrace', () => {
     expect(screen.getByText('Source: Community Handbook v3.2, §7.1')).toBeVisible();
   });
 
+  it('steps variant: a “Completed N steps” pill that opens the step list', async () => {
+    render(<AgentTrace steps={steps} source="Pet policy v2" live={false} variant="steps" />);
+    expect(screen.queryByTestId('trace-track')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Completed 5 steps'));
+    expect(screen.getByText('Follow through')).toBeVisible();
+    expect(screen.getByText('Created approval APR-2423')).toBeVisible();
+    expect(screen.getByText('Source: Pet policy v2')).toBeVisible();
+  });
+
   it('fills only the stages reached', () => {
     render(<AgentTrace steps={steps.slice(0, 2)} live={false} />);
     expect(segs().map((s) => s.dataset.on)).toEqual(['true', 'true', 'false', 'false', 'false']);

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/cn';
 import { Pill } from '@/components/ui/pill';
 import { SlaText } from '@/components/ui/sla-text';
 import { priorityTone } from '@/lib/task-tones';
@@ -54,12 +55,28 @@ export interface BriefingCardProps {
 }
 
 function Inner({ children }: { children: ReactNode }) {
-  return <div className="mt-2 rounded-inner border border-inner-border bg-inner p-2.5 text-small">{children}</div>;
+  return <div className="mt-2.5 rounded-inner border border-inner-border bg-inner px-3.5 py-3 text-meta">{children}</div>;
+}
+
+/** Field tile (mockup .ft): mono uppercase label over a 15px value. amber: access notes (often a pet or key warning). */
+function Tile({ label, children, wide, tone }: { label: string; children: ReactNode; wide?: boolean; tone?: 'amber' }) {
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-1 rounded-inner border px-3 py-2.5',
+        wide && 'col-span-full',
+        tone === 'amber' ? 'border-[color-mix(in_srgb,var(--warning)_35%,transparent)] bg-warning-soft' : 'border-line-2 bg-sunk',
+      )}
+    >
+      <dt className="font-mono text-eyebrow font-medium uppercase text-muted">{label}</dt>
+      <dd className={cn('m-0 text-card font-semibold', tone === 'amber' && 'text-warning-ink')}>{children}</dd>
+    </div>
+  );
 }
 
 /**
- * The Work Order agent's briefing (mockup staffTask): where, when, SLA, access, resident, what the
- * resident said, their photo with the AI read, and earlier jobs at the same place.
+ * The Work Order agent's briefing (mockup .card.brief with .ftiles): where, when, SLA, access, resident as
+ * field tiles, the agent's summary, what the resident said, their photo with the AI read, and earlier jobs.
  */
 export function BriefingCard(props: BriefingCardProps) {
   const { labels } = props;
@@ -73,45 +90,36 @@ export function BriefingCard(props: BriefingCardProps) {
           {props.action}
         </div>
       </div>
-      <h2 className="mt-2 text-card">{props.title}</h2>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-small">
-        <dt className="text-muted">{labels.where}</dt>
-        <dd className="font-semibold">{props.where}</dd>
-        {props.when && (
-          <>
-            <dt className="text-muted">{labels.when}</dt>
-            <dd className="font-semibold">{props.when}</dd>
-          </>
-        )}
-        <dt className="text-muted">{labels.sla}</dt>
-        <dd className="font-semibold">
+      <h2 className="mt-3 text-card">{props.title}</h2>
+      <dl className="m-0 mt-3.5 grid grid-cols-1 gap-2.5 @tablet:grid-cols-2 @desk:grid-cols-3">
+        <Tile label={labels.where}>{props.where}</Tile>
+        {props.when && <Tile label={labels.when}>{props.when}</Tile>}
+        <Tile label={labels.sla}>
           <SlaText dueAt={props.dueAt} doneLabel={props.done ? labels.completed : undefined} now={props.now} />
-        </dd>
+        </Tile>
         {props.access && (
-          <>
-            <dt className="text-muted">{labels.access}</dt>
-            <dd className="font-medium">{props.access}</dd>
-          </>
+          <Tile label={labels.access} wide tone="amber">
+            {props.access}
+          </Tile>
         )}
         {props.residentName && (
-          <>
-            <dt className="text-muted">{labels.resident}</dt>
-            <dd className="font-semibold">{props.residentName}</dd>
-          </>
+          <Tile label={labels.resident} wide>
+            {props.residentName}
+          </Tile>
         )}
       </dl>
-      {props.summary && <p className="mt-2 text-small text-muted">{props.summary}</p>}
+      {props.summary && <p className="mt-3 text-ui text-ink-2">{props.summary}</p>}
       {props.residentNotes && (
         <Inner>
           <b>{labels.residentSays}</b> {props.residentNotes}
         </Inner>
       )}
       {props.photo && (
-        <figure className="m-0 mt-2">
+        <figure className="m-0 mt-3 flex flex-wrap items-center gap-3.5">
           {/* Signed or local URL: next/image can't optimise it. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={props.photo.src} alt={labels.photoCaption} className="max-h-60 w-auto max-w-full rounded-inner object-cover" />
-          <figcaption className="mt-1 text-small text-muted">
+          <img src={props.photo.src} alt={labels.photoCaption} className="max-h-60 w-auto max-w-[180px] rounded-inner object-cover" />
+          <figcaption className="min-w-0 flex-1 text-small text-muted">
             {labels.photoCaption} {props.photo.aiRead}
           </figcaption>
         </figure>
@@ -125,7 +133,7 @@ export function BriefingCard(props: BriefingCardProps) {
       ) : (
         <>
           {props.isRepeat && <Inner>{labels.repeat}</Inner>}
-          <p className="mt-2 text-small text-muted" role="status">
+          <p className="mt-2.5 font-mono text-count font-medium text-agent-ink" role="status">
             {labels.preparing}
           </p>
         </>

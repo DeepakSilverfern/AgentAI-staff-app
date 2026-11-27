@@ -1232,6 +1232,61 @@
                         ]
                       },
                       "description": "Every property this user can sign in to, sorted by name; switch with POST /v1/auth/switch-property"
+                    },
+                    "staffProfile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "staffId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "skills": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "e.g. [\"HVAC\", \"General\"]"
+                        },
+                        "building": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Building (tower) they cover, e.g. \"Tower A\""
+                        },
+                        "shift": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Shift hours in Asia/Dubai time, e.g. \"07:00–16:00\""
+                        },
+                        "onShift": {
+                          "type": "boolean",
+                          "nullable": true,
+                          "description": "Whether now is inside the shift (Asia/Dubai); null when no shift is set"
+                        }
+                      },
+                      "required": [
+                        "staffId",
+                        "skills",
+                        "building",
+                        "shift",
+                        "onShift"
+                      ],
+                      "description": "Set when the user is a technician at the signed-in property; null otherwise"
+                    },
+                    "conciergeProfile": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "deskLocation": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Where they sit, e.g. \"Tower A lobby desk\"; null when not set"
+                        }
+                      },
+                      "required": [
+                        "deskLocation"
+                      ],
+                      "description": "Set when the user holds the concierge or security role at the signed-in property; null otherwise"
                     }
                   },
                   "required": [
@@ -8262,6 +8317,64 @@
                         "code",
                         "message"
                       ]
+                    },
+                    "agent": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "onboarding, maintenance, visitor, support, workorder, policy, or voice for app-wide commands (navigate, help, summaries)"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Full name, e.g. \"Staff & Work Order\""
+                        },
+                        "short": {
+                          "type": "string",
+                          "description": "Short name; show as \"<short> agent\", e.g. \"Work order agent\", like resident chat agent messages"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "short"
+                      ],
+                      "description": "Agent that handled the command; null when no command matched"
+                    },
+                    "trace": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "stage": {
+                            "type": "string",
+                            "description": "route, lookup, retrieve, check, act, answer, handoff or error"
+                          },
+                          "tool": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "ok",
+                              "error",
+                              "info"
+                            ]
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "stage",
+                          "status"
+                        ]
+                      },
+                      "description": "Steps this command went through (Understand, Decide, Check, Execute), same shape as chat message metadata.trace; show as \"Completed N steps\". Empty when no command matched"
                     }
                   },
                   "required": [

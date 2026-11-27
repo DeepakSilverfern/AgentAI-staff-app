@@ -4,19 +4,22 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { briefingText, planStaffActions, staffScreenContext, type StaffStep } from '@/components/voice/staff-commands';
-import type { VoiceState } from '@/components/voice/voice-assistant-sheet';
+import type { VoiceState } from '@/components/voice/ask-ai-dialog';
+import type { AskAiAgentMessage, AskAiMessage } from '@/components/voice/ask-ai-message';
 import { fetchBriefing } from '@/features/task-detail/hooks/use-briefing';
 import { applyVoiceChange } from '@/features/task-detail/voice-results';
 import { api } from '@/lib/api/client';
 import { ApiError, unwrap } from '@/lib/api/api-error';
 import type { EvidenceSummary, VoiceResult, VoiceTranscript } from '@/lib/api/types';
 import { queryKeys } from '@/lib/query-client';
+import { agentName, traceSteps } from '@/lib/trace-steps';
 import { fetchMyTasks, type MyTasks } from './use-my-tasks';
 import { useAudioPlayer } from './use-audio-player';
 import { requestVoiceFocus } from './use-voice-focus';
 import { RecorderError, useVoiceRecorder, type RecorderErrorCode } from './use-voice-recorder';
 
-export const REPLY_ID = 'voice-reply';
+let nextId = 0;
+const messageId = () => `vm-${Date.now().toString(36)}-${(nextId++).toString(36)}`;
 
 export interface VoiceMessages {
   nothingHeard: string;
@@ -87,8 +90,8 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
 
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<VoiceState>('idle');
-  const [heard, setHeard] = useState<string | null>(null);
-  const [reply, setReply] = useState<string | null>(null);
+  // The conversation since the page loaded (mockup vthread): what was said or typed, and each reply.
+  const [log, setLog] = useState<AskAiMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const language = useRef<'en' | 'ar'>('en');
   // Read inside async work, where values from the render that started it may be stale.
@@ -136,11 +139,20 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
     [qc],
   );
 
+  /** Adds a reply to the log and reads it aloud unless muted. */
+  const answer = useCallback(
+    (message: Omit<AskAiAgentMessage, 'id' | 'from'>) => {
+      const id = messageId();
+      setLog((m) => [...m, { id, from: 'ai', ...message }]);
+      if (!live.current.muted) speak(message.text, { id, language: language.current });
+    },
+    [speak],
+  );
+
   const run = useCallback(
-    async (text: string) => {
+    async (text: string, voice = false) => {
       setOpen(true);
-      setHeard(text);
-      setReply(null);
+      setLog((m) => [...m, { id: messageId(), from: 'me', text, voice }]);
       setError(null);
       setState('thinking');
       stopSpeech();
@@ -155,10 +167,17 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
             .fetchQuery({ queryKey: queryKeys.briefing(taskId), queryFn: () => fetchBriefing(taskId), staleTime: 10 * 60_000 })
             .then(briefingText, () => result.reply);
         }
-        setReply(say);
+        // Steps carry their own sources; result.sources is shown under the list only when no step names one.
+        const steps = traceSteps(result.trace ?? []);
+        answer({
+          text: say,
+          agent: agentName(result.agent),
+          steps,
+          source: steps.length && !steps.some((x) => x.source) && result.sources.length ? result.sources.join(' · ') : null,
+          confirm: result.status === 'needs_confirmation' ? (result.confirmation?.kind ?? 'access') : null,
+        });
         if (result.error && result.error.message !== result.reply) setError(result.error.message);
         planStaffActions(result.actions).forEach(runStep);
-        if (!live.current.muted) speak(say, { id: REPLY_ID, language: language.current });
         if (result.status === 'done' || result.status === 'needs_input') void refresh(result, taskId).catch(() => undefined);
       } catch (err) {
         setError(errorText(err));
@@ -166,14 +185,12 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
         setState('idle');
       }
     },
-    [qc, refresh, runStep, speak, stopSpeech, errorText],
+    [qc, refresh, runStep, answer, stopSpeech, errorText],
   );
 
   const listen = useCallback(async () => {
     setOpen(true);
     setError(null);
-    setReply(null);
-    setHeard(null);
     stopSpeech();
     unlock();
     setState('listening');
@@ -189,7 +206,7 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
     if (!live.current.open) return setState('idle');
     if (!audio) {
       setState('idle');
-      setReply(live.current.messages.nothingHeard);
+      answer({ text: live.current.messages.nothingHeard });
       return;
     }
     setState('thinking');
@@ -199,15 +216,15 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
       const text = t.text.trim();
       if (!text) {
         setState('idle');
-        setReply(live.current.messages.nothingHeard);
+        answer({ text: live.current.messages.nothingHeard });
         return;
       }
-      await run(text);
+      await run(text, true);
     } catch (err) {
       setState('idle');
       setError(errorText(err));
     }
-  }, [record, run, stopSpeech, unlock, errorText]);
+  }, [record, run, answer, stopSpeech, unlock, errorText]);
 
   /** The sheet's mic: start, or stop and send now. */
   const onMic = useCallback(() => {
@@ -232,22 +249,38 @@ export function useVoiceAssistant({ userId, muted, actorName, messages }: VoiceA
   }, [stopRecording, stopSpeech]);
 
   // Muting mid-reply stops it.
+  const replyPlaying = player.playingId !== null && log.some((m) => m.id === player.playingId);
   useEffect(() => {
-    if (muted && player.playingId === REPLY_ID) stopSpeech();
-  }, [muted, player.playingId, stopSpeech]);
+    if (muted && replyPlaying) stopSpeech();
+  }, [muted, replyPlaying, stopSpeech]);
+
+  const lastReply = log.findLast((m) => m.from === 'ai');
+  const togglePlay = (id: string) => {
+    const m = log.find((x) => x.id === id);
+    if (m) player.toggle(m.text, { id, language: language.current });
+  };
 
   return {
     open,
     state,
-    heard,
-    reply,
+    messages: log,
+    /** What was said or typed last. */
+    heard: log.findLast((m) => m.from === 'me')?.text ?? null,
+    /** The latest reply. */
+    reply: lastReply?.text ?? null,
     error,
     canSpeak: recorder.supported,
     canPlay: player.supported,
-    replyPlaying: player.playingId === REPLY_ID,
-    toggleReply: () => reply && player.toggle(reply, { id: REPLY_ID, language: language.current }),
+    /** The message being read aloud, if any. */
+    playingId: replyPlaying ? player.playingId : null,
+    togglePlay,
+    /** Play or stop the latest reply. */
+    toggleReply: () => lastReply && togglePlay(lastReply.id),
+    stopSpeaking: stopSpeech,
     onMic,
     onFab,
+    /** Opens the sheet without listening (the "Ask AI" label part of the floating pill). */
+    show: () => setOpen(true),
     close,
     run: (text: string) => void run(text),
   };

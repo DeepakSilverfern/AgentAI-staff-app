@@ -2,6 +2,7 @@
 One of five independent projects: resident-backend, admin-panel, concierge-portal, resident-app, staff-app.
 This project talks to the others ONLY through the resident-backend's HTTP contract in docs/api-contract/ (resident-backend owns it).
 Spec: docs/PRD.docx. Design + behaviour spec: docs/mockup/resident-services-mockup.html (open in a browser, click Reset) and docs/mockup/screens/.
+Visual design: docs/mockup/resident-services-redesign.html and docs/mockup/screens-redesign/*.png (supersede the old mockup for look, layout and screen structure).
 Design values: docs/design-tokens.md (never invent colours, fonts or spacing).
 
 ## Product rules (PRD §8, §12, §14)

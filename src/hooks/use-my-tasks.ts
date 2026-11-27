@@ -34,13 +34,13 @@ export async function fetchMyTasks(userId: string): Promise<MyTasks> {
     await saveTasks(data);
     return { tasks: data, source: 'network', fetchedAt: Date.now() };
   }
-  if (response.status >= 500) return fromDevice(apiError(response.status, error, 'Couldn’t load your tasks.'));
-  throw apiError(response.status, error, 'Couldn’t load your tasks.');
+  if (response.status >= 500) return fromDevice(apiError(response.status, error, 'Couldn’t load your tickets.'));
+  throw apiError(response.status, error, 'Couldn’t load your tickets.');
 }
 
 async function fromDevice(cause?: ApiError): Promise<MyTasks> {
   const saved = await loadTasks();
-  if (saved.cachedAt === null) throw cause ?? new ApiError(0, 'You’re offline and no tasks are saved on this phone yet.');
+  if (saved.cachedAt === null) throw cause ?? new ApiError(0, 'You’re offline and no tickets are saved on this phone yet.');
   return { tasks: saved.tasks, source: 'device', fetchedAt: saved.cachedAt };
 }
 

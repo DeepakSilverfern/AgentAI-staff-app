@@ -2,37 +2,63 @@
   "app": {
     "name": "Staff Portal",
     "shortName": "Staff",
-    "tagline": "Your jobs for today, one tap away"
+    "tagline": "Your tickets for today, one tap away"
   },
   "shell": {
+    "brand": "Resident Services",
+    "portal": "Staff portal",
     "themeToLight": "Switch to light theme",
     "themeToDark": "Switch to dark theme",
     "mute": "Mute voice replies",
     "unmute": "Unmute voice replies",
     "profile": "Profile",
-    "signOut": "Sign out",
+    "signOut": "Log out",
+    "account": "Account",
     "live": "Live",
     "connecting": "Connecting…",
     "offline": "Offline",
     "savedOffline": "Saved offline",
     "rejected": "Not saved: {message}",
-    "syncing": "Syncing…"
+    "syncing": "Syncing…",
+    "askAi": "Ask AI",
+    "askAiHint": "Type or speak"
   },
   "tasks": {
-    "title": "My tasks",
+    "title": "My tickets",
     "onShift": "On shift",
+    "offShift": "Off shift",
     "open": "{count} open",
     "completed": "Completed",
     "new": "New",
-    "empty": "No tasks assigned to you right now.",
-    "loading": "Loading your tasks",
-    "error": "Couldn’t load your tasks.",
+    "empty": "No open tickets. You’re all caught up.",
+    "loading": "Loading your tickets",
+    "error": "Couldn’t load your tickets.",
     "retry": "Try again",
-    "savedCopy": "Offline. Showing tasks saved at {time}.",
+    "savedCopy": "Offline. Showing tickets saved at {time}.",
     "pull": "Pull to refresh",
     "release": "Release to refresh",
     "refreshing": "Refreshing…",
-    "savedOffline": "Saved offline"
+    "savedOffline": "Saved offline",
+    "openTab": "Open tickets",
+    "closedTab": "Closed",
+    "emptyClosed": "No closed tickets yet.",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "summary": "{count, plural, =0 {You’re all caught up for today.} one {You have # open ticket today} other {You have # open tickets today}}",
+    "upNext": "Up next",
+    "openTask": "Open ticket",
+    "aiBriefing": "AI briefing",
+    "howTitle": "How a ticket works",
+    "how1Title": "Open the ticket",
+    "how1Body": "Read the AI briefing: where, when and what to bring.",
+    "how2Title": "Update as you go",
+    "how2Body": "Tap “I’m on my way”, then “Start work”. The resident is kept informed.",
+    "how3Title": "Finish with evidence",
+    "how3Body": "Add before and after photos and a short note, then mark it complete.",
+    "shift": "Shift {hours}"
   },
   "task": {
     "back": "Back",
@@ -41,7 +67,7 @@
     "sla": "SLA",
     "notes": "Notes",
     "reference": "Reference",
-    "notFound": "This task isn’t assigned to you any more.",
+    "notFound": "This ticket isn’t assigned to you any more.",
     "briefing": "Briefing from Work Order agent",
     "access": "Access",
     "resident": "Resident",
@@ -59,7 +85,21 @@
     "closed": "Closed",
     "timeline": "Timeline",
     "created": "Job created",
-    "completed": "Completion submitted"
+    "completed": "Completion submitted",
+    "allTasks": "All tickets",
+    "nextStep": "Next step",
+    "headTo": "Head to {place}",
+    "headToHint": "We’ll let the resident know you’re on the way.",
+    "arrivedAt": "Arrived at {place}?",
+    "arrivedHint": "Start work to open the completion checklist.",
+    "jobDetails": "Job details",
+    "closedHint": "Nothing else to do on this ticket.",
+    "awaitingHint": "You’ll be notified if anything else is needed.",
+    "progress": "Job progress",
+    "stepTodo": "To do",
+    "stepOnTheWay": "On the way",
+    "stepWorking": "Working",
+    "stepDone": "Done"
   },
   "profile": {
     "title": "Profile",
@@ -77,7 +117,16 @@
     "property": "Property",
     "submit": "Sign in",
     "submitting": "Signing in…",
-    "roleError": "That account isn’t a staff account. Residents sign in to the resident app."
+    "roleError": "That account isn’t a staff account. Residents sign in to the resident app.",
+    "panelEyebrow": "Staff portal",
+    "panelTitle": "Resident Services AI Platform",
+    "panelLede": "Your jobs for today, briefed by AI agents and kept in sync with the resident.",
+    "feat1Title": "Type or speak",
+    "feat1Body": "One Ask AI button on every screen",
+    "feat2Title": "Agents do the work",
+    "feat2Body": "Briefings, updates and evidence checks",
+    "feat3Title": "People stay in control",
+    "feat3Body": "You confirm every step of the job"
   },
   "install": {
     "title": "Add Staff Portal to your home screen",
@@ -88,15 +137,15 @@
     "manual": "Open your browser menu, then Add to Home screen."
   },
   "push": {
-    "title": "Get notified about new tasks",
-    "body": "We’ll tell you when a task is assigned or reassigned to you.",
+    "title": "Get notified about new tickets",
+    "body": "We’ll tell you when a ticket is assigned or reassigned to you.",
     "ios": "On iPhone, notifications only work from the home screen app. Tap Share, then Add to Home Screen, and open Staff Portal from there.",
     "enable": "Turn on",
     "dismiss": "Not now"
   },
   "offline": {
     "title": "You’re offline",
-    "body": "Check your connection. Open My tasks from your home screen to see the tasks saved on this phone.",
+    "body": "Check your connection. Open My tickets from your home screen to see the tickets saved on this phone.",
     "retry": "Try again"
   },
   "completion": {
@@ -113,24 +162,25 @@
     "missingTitle": "Work Order agent: missing before you can finish",
     "submit": "Mark complete",
     "submitting": "Sending…",
-    "submittingHint": "Saved on this phone. It will be sent when you’re back online."
+    "submittingHint": "Saved on this phone. It will be sent when you’re back online.",
+    "evidenceHint": "The Work Order agent checks these before closing the ticket.",
+    "added": "Added",
+    "tapToAdd": "Tap to add"
   },
   "voice": {
-    "title": "Voice assistant",
-    "subtitle": "Staff portal",
+    "title": "Ask AI",
+    "subtitle": "Online · type or speak",
     "open": "Open voice assistant",
-    "intro": "Tap the microphone and speak. Everything you can tap in this portal, you can ask for here.",
-    "introTypeOnly": "Type a command below. Everything you can tap in this portal, you can ask for here.",
+    "intro": "Speak or type. Anything you can tap in this portal, you can ask for here.",
+    "introTypeOnly": "Type your request. Anything you can tap in this portal, you can ask for here.",
     "listening": "Listening… pause when you’re done",
     "thinking": "Working on it…",
     "close": "Close",
     "micStart": "Speak",
     "micStop": "Stop listening",
-    "typePlaceholder": "Type a command",
-    "send": "Go",
-    "trySaying": "Try saying",
-    "repliesOn": "Replies are read aloud",
-    "repliesMuted": "Voice replies are muted",
+    "typePlaceholder": "Type your request. AI will handle the rest",
+    "send": "Send",
+    "trySaying": "Try",
     "play": "Read this aloud",
     "stop": "Stop reading",
     "readBriefing": "Read the briefing aloud",
@@ -154,6 +204,28 @@
       "Add after photo",
       "Note: cleared the drain and topped up refrigerant, tested at 18 degrees",
       "Mark complete"
-    ]
+    ],
+    "context": "Your tickets, briefings and job updates",
+    "greeting": "How can I help, {name}?",
+    "statusListening": "Listening…",
+    "statusThinking": "Thinking…",
+    "statusSpeaking": "Speaking…",
+    "sentByVoice": "Sent by voice",
+    "completedSteps": "{count, plural, one {Completed # step} other {Completed # steps}}",
+    "yes": "Yes",
+    "no": "No",
+    "idChecked": "ID checked",
+    "cancel": "Cancel",
+    "sayYesNo": "or say “yes” or “no”",
+    "sayIdChecked": "or say “ID checked”"
+  },
+  "status": {
+    "assigned": "To do",
+    "reopened": "Reopened",
+    "missed": "Missed visit",
+    "enRoute": "On the way",
+    "inProgress": "In progress",
+    "awaitingConfirmation": "Awaiting resident",
+    "closed": "Closed"
   }
 }

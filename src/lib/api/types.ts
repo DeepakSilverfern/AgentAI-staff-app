@@ -6,6 +6,8 @@ type Ok<P extends keyof paths, M extends keyof paths[P]> = paths[P][M] extends {
 /** One of the signed-in technician's work orders (GET /v1/staff/me/work-orders). */
 export type StaffTask = Ok<'/v1/staff/me/work-orders', 'get'>[number];
 export type Preferences = Ok<'/v1/me/preferences', 'get'>;
+/** GET /v1/me staffProfile: skills, building, shift hours (Asia/Dubai) and whether the shift is on now (the backend's call). */
+export type StaffProfile = NonNullable<Ok<'/v1/me', 'get'>['staffProfile']>;
 /** The Work Order agent's briefing for one task (GET /v1/work-orders/{id}/briefing). */
 export type Briefing = Ok<'/v1/work-orders/{id}/briefing', 'get'>;
 /** Completion evidence and what is still missing (GET /v1/work-orders/{id}/evidence). */

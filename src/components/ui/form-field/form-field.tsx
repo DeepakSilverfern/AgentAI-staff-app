@@ -29,7 +29,7 @@ export function FormField({ label, children, hint, error, required, className }:
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 mt-2 block text-caption font-semibold text-muted">
+      <label htmlFor={id} className="mb-1.5 mt-3 block font-mono text-eyebrow font-medium uppercase text-muted">
         {label}
         {required && <span aria-hidden="true"> *</span>}
       </label>

@@ -49,7 +49,7 @@ beforeEach(async () => {
 
 function Screen() {
   useWorkOrderSync('Ravi Kumar');
-  return <TaskDetailView userId="u1" taskId="w1" />;
+  return <TaskDetailView userId="u1" taskId="w1" userName="Ravi Kumar" roleLabel="Technician" />;
 }
 
 describe('TaskDetailView', () => {
@@ -61,6 +61,9 @@ describe('TaskDetailView', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'I’m on my way' }));
     await waitFor(() => expect(sent).toContainEqual({ method: 'PATCH', url: '/api/v1/work-orders/w1/status', body: { status: 'En route' } }));
+    // Let the first change settle (synced, timeline written) before the next tap, as a technician would.
+    await screen.findByText('En route (Ravi Kumar)');
+    await waitFor(() => expect(screen.queryByText('Saved offline. It will be sent when you’re back online.')).not.toBeInTheDocument());
     await userEvent.click(await screen.findByRole('button', { name: 'I’ve arrived, start work' }));
     await waitFor(() => expect(sent.at(-1)!.body).toEqual({ status: 'In progress' }));
     expect(await screen.findByRole('heading', { name: 'Complete the job' })).toBeInTheDocument();

@@ -1,20 +1,24 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useMessages, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { InstallHint, StaffShell, SyncStatus } from '@/components/layout';
+import { InstallHint, StaffShell, SyncStatus, ThemeToggle, UserMenu } from '@/components/layout';
+import { signOut } from '@/lib/sign-out';
+import { initials } from '@/components/shared/on-shift-card';
 import { Toast } from '@/components/ui/toast';
-import { MicButton, MuteToggle, VoiceAssistantSheet } from '@/components/voice';
+import { AskAiDialog, AskAiFab, MuteToggle } from '@/components/voice';
 import { useWorkOrderSync } from '@/features/task-detail';
 import { useInstallPrompt } from '@/hooks/use-install-prompt';
 import { useLiveEvents } from '@/hooks/use-live-events';
 import { useMute } from '@/hooks/use-mute';
+import { useTheme } from '@/hooks/use-theme';
 import { useVoiceAssistant } from '@/hooks/use-voice-assistant';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { usePushNotifications } from '@/hooks/use-push-notifications';
 import { queryKeys } from '@/lib/query-client';
+import { firstName } from '@/lib/format';
 import { claimOfflineData, setOwnerName } from '@/offline/db';
 import { syncService } from '@/offline/sync-service';
 import { useOfflineQueue } from '@/offline/use-offline-queue';
@@ -23,26 +27,22 @@ export interface StaffFrameProps {
   userId: string;
   /** Shown in timeline entries, e.g. "En route (Ravi Kumar)". */
   userName: string;
+  /** Signed-in building, shown as the context pill in the top bar. */
+  propertyName?: string | null;
   /** Web Push public key; null when the server has push turned off. */
   vapidPublicKey: string | null;
   children: ReactNode;
 }
 
-function ProfileIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21a8 8 0 0116 0" />
-    </svg>
-  );
-}
-
 /** Client side of the (staff) layout: live updates, offline queue, header toolbar, install hint. */
-export function StaffFrame({ userId, userName, vapidPublicKey, children }: StaffFrameProps) {
+export function StaffFrame({ userId, userName, propertyName = null, vapidPublicKey, children }: StaffFrameProps) {
   const t = useTranslations();
+  const pathname = usePathname();
+  const onProfile = pathname === '/profile';
   const qc = useQueryClient();
   const online = useOnlineStatus();
   const mute = useMute();
+  const { theme, toggle: toggleTheme } = useTheme();
   const install = useInstallPrompt();
   const { pending, syncing } = useOfflineQueue();
   const push = usePushNotifications(userId, vapidPublicKey);
@@ -91,14 +91,16 @@ export function StaffFrame({ userId, userName, vapidPublicKey, children }: Staff
         labels={{ live: t('shell.live'), connecting: t('shell.connecting'), offline: t('shell.offline'), savedOffline: t('shell.savedOffline'), syncing: t('shell.syncing') }}
       />
       <MuteToggle muted={mute.muted} onToggle={mute.toggle} disabled={!mute.ready} labels={{ mute: t('shell.mute'), unmute: t('shell.unmute') }} />
-      <Link
-        href="/profile"
-        aria-label={t('shell.profile')}
-        title={t('shell.profile')}
-        className="inline-flex min-h-touch-lg min-w-touch-lg items-center justify-center rounded-control border border-btn-border bg-btn text-ink hover:border-btn-hover"
-      >
-        <ProfileIcon />
-      </Link>
+      <ThemeToggle theme={theme} onToggle={toggleTheme} labels={{ toLight: t('shell.themeToLight'), toDark: t('shell.themeToDark') }} />
+      <UserMenu
+        name={userName}
+        detail={propertyName}
+        portal={t('shell.portal')}
+        profileHref="/profile"
+        current={onProfile}
+        onLogOut={() => void signOut()}
+        labels={{ account: t('shell.account'), profile: t('shell.profile'), logOut: t('shell.signOut') }}
+      />
     </>
   );
 
@@ -131,30 +133,46 @@ export function StaffFrame({ userId, userName, vapidPublicKey, children }: Staff
 
   return (
     <StaffShell
+      brand={{ name: t('shell.brand'), portal: t('shell.portal'), href: '/' }}
+      context={propertyName}
       toolbar={toolbar}
       notices={notices}
-      fab={<MicButton listening={voice.state === 'listening'} onClick={voice.onFab} size="fab" labels={{ start: tv('open'), stop: tv('micStop') }} />}
+      fab={
+        voice.open ? null : (
+        <AskAiFab
+          listening={voice.state === 'listening'}
+          onOpen={voice.show}
+          onSpeak={voice.onFab}
+          labels={{ title: t('shell.askAi'), hint: t('shell.askAiHint'), open: tv('open'), speak: tv('micStart'), stop: tv('micStop') }}
+        />
+        )
+      }
     >
       {children}
-      <VoiceAssistantSheet
+      <AskAiDialog
         open={voice.open}
         onClose={voice.close}
         state={voice.state}
-        heard={voice.heard}
-        reply={voice.reply}
+        messages={voice.messages}
         error={voice.error}
-        onMic={voice.onMic}
+        initials={initials(userName)}
         canSpeak={voice.canSpeak}
+        onMic={voice.onMic}
         onCommand={voice.run}
         suggestions={suggestions}
         muted={mute.muted}
         onToggleMute={mute.toggle}
         muteDisabled={!mute.ready}
-        replyPlaying={voice.replyPlaying}
-        onToggleReply={voice.canPlay ? voice.toggleReply : undefined}
+        playingId={voice.playingId}
+        onTogglePlay={voice.canPlay ? voice.togglePlay : undefined}
         labels={{
           title: tv('title'),
-          subtitle: tv('subtitle'),
+          statusIdle: tv('subtitle'),
+          statusListening: tv('statusListening'),
+          statusThinking: tv('statusThinking'),
+          statusSpeaking: tv('statusSpeaking'),
+          context: tv('context'),
+          greeting: tv('greeting', { name: firstName(userName) }),
           intro: tv('intro'),
           introTypeOnly: tv('introTypeOnly'),
           listening: tv('listening'),
@@ -165,12 +183,18 @@ export function StaffFrame({ userId, userName, vapidPublicKey, children }: Staff
           typePlaceholder: tv('typePlaceholder'),
           send: tv('send'),
           trySaying: tv('trySaying'),
-          repliesOn: tv('repliesOn'),
-          repliesMuted: tv('repliesMuted'),
           mute: t('shell.mute'),
           unmute: t('shell.unmute'),
           play: tv('play'),
           stop: tv('stop'),
+          sentByVoice: tv('sentByVoice'),
+          completedSteps: (count) => tv('completedSteps', { count }),
+          yes: tv('yes'),
+          no: tv('no'),
+          idChecked: tv('idChecked'),
+          cancel: tv('cancel'),
+          sayYesNo: tv('sayYesNo'),
+          sayIdChecked: tv('sayIdChecked'),
         }}
       />
       <Toast message={toast} onDismiss={dismissToast} duration={5000} />

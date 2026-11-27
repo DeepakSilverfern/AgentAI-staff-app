@@ -5,36 +5,27 @@ export interface PageHeaderProps {
   title: ReactNode;
   /** Muted line under the title, e.g. "A-1204, Tower A · Tenant". */
   subtitle?: ReactNode;
-  /** Page actions on the end side, e.g. "Talk to a person". */
+  /** Small mono line above the title, e.g. "MNT-2384 · HVAC" (mockup .task-h .tid). */
+  eyebrow?: ReactNode;
+  /** Page actions on the end side, e.g. a status pill or "Talk to a person". */
   actions?: ReactNode;
-  /** Shell controls (theme, mute) shown on phones only; desktop has them in the top bar. */
-  toolbar?: ReactNode;
   className?: string;
 }
 
 /**
- * Screen header. Phones (mockup .apphead): sticky bar, 19px title. From 1024px of shell width:
- * plain page title at 28px, no bar.
+ * Page title block (mockup .ptitle): 26px / 800 title (22px on phones), muted subtitle, actions on the end side.
+ * Shell controls live in the shell's top bar, not here. Sizes follow the shell width (@container), so the
+ * demo page's phone frames show the phone layout.
  */
-export function PageHeader({ title, subtitle, actions, toolbar, className }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, eyebrow, actions, className }: PageHeaderProps) {
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-topbar flex items-center gap-2.5 border-b border-bar-border bg-bar px-4.5 pb-2.5 pt-3',
-        '@desk:static @desk:mb-4 @desk:items-end @desk:border-0 @desk:bg-transparent @desk:px-0 @desk:pb-0 @desk:pt-0',
-        className,
-      )}
-    >
+    <div className={cn('mb-4.5 flex flex-wrap items-end justify-between gap-3.5', className)}>
       <div className="min-w-0 flex-1">
-        <h1 className="text-apphead @desk:text-display">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-caption text-muted @desk:text-body">{subtitle}</p>}
+        {eyebrow && <span className="mb-2 block font-mono text-count font-semibold tracking-[0.04em] text-muted">{eyebrow}</span>}
+        <h1 className="text-heading font-extrabold tracking-[-0.028em] @tablet:text-display">{title}</h1>
+        {subtitle && <p className="mt-1 text-ui text-muted">{subtitle}</p>}
       </div>
-      {(actions || toolbar) && (
-        <div className="flex flex-none items-center gap-2">
-          {actions}
-          {toolbar && <div className="flex items-center gap-1.5 @desk:hidden">{toolbar}</div>}
-        </div>
-      )}
-    </header>
+      {actions && <div className="flex flex-none flex-wrap items-center gap-2">{actions}</div>}
+    </div>
   );
 }

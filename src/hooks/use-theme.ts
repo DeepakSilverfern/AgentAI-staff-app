@@ -21,7 +21,7 @@ function syncThemeColor(theme: Theme) {
 }
 
 /**
- * Light / dark switch. Without a saved choice the OS preference applies (tokens.css handles that);
+ * Light / dark switch. Without a saved choice the app starts light (<html data-theme="light"> + themeInitScript);
  * the toggle saves an explicit choice in localStorage and on <html data-theme>.
  */
 export function useTheme() {
@@ -32,7 +32,13 @@ export function useTheme() {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     const onChange = () => setThemeState(resolved());
     mq?.addEventListener('change', onChange);
-    return () => mq?.removeEventListener('change', onChange);
+    // Keeps every toggle (top bar, Profile) in step when another one changes <html data-theme>.
+    const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(onChange);
+    observer?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => {
+      mq?.removeEventListener('change', onChange);
+      observer?.disconnect();
+    };
   }, []);
 
   const setTheme = useCallback((next: Theme) => {
@@ -51,5 +57,5 @@ export function useTheme() {
   return { theme, setTheme, toggle };
 }
 
-/** Inline script for <head>: applies the saved theme (and status bar colour) before first paint. */
-export const themeInitScript = `try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var c=t==='dark'?'${THEME_COLORS.bar.dark}':'${THEME_COLORS.bar.light}';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})}}catch(e){}`;
+/** Inline script: applies the saved theme, or light when nothing is saved (the design is light-first), and the status bar colour, before first paint. */
+export const themeInitScript = `try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='dark')t='light';document.documentElement.dataset.theme=t;var c=t==='dark'?'${THEME_COLORS.bar.dark}':'${THEME_COLORS.bar.light}';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})}catch(e){}`;

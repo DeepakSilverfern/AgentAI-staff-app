@@ -35,15 +35,24 @@ export function SyncStatus({ online, pending, syncing = false, connection, label
       role="status"
       data-state={state}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-label font-semibold',
-        state === 'live' && 'bg-pill-success text-pill-success-ink',
-        (state === 'saved' || state === 'syncing') && 'bg-pill-agent text-pill-agent-ink',
-        state === 'offline' && 'bg-pill-danger text-pill-danger-ink',
-        state === 'connecting' && 'bg-sunk text-muted',
+        // Mockup .pill: 12px / 650, fully rounded. Saved offline / syncing are waiting states (amber).
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-label font-semibold',
+        state === 'live' && 'border-transparent bg-pill-success text-pill-success-ink',
+        (state === 'saved' || state === 'syncing') && 'border-transparent bg-pill-warning text-pill-warning-ink',
+        state === 'offline' && 'border-transparent bg-pill-danger text-pill-danger-ink',
+        state === 'connecting' && 'border-line bg-sunk text-ink-2',
         className,
       )}
     >
-      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full bg-current', state === 'syncing' && 'motion-safe:animate-pulse')} />
+      <span
+        aria-hidden
+        className={cn(
+          'h-1.5 w-1.5 flex-none rounded-full bg-current',
+          // Live dot with a soft halo, as the mockup's .live-dot; pulses while syncing.
+          state === 'live' && 'shadow-[0_0_0_3px_var(--success-soft)]',
+          state === 'syncing' && 'motion-safe:animate-pulse',
+        )}
+      />
       {text}
     </span>
   );

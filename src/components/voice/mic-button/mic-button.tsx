@@ -22,7 +22,10 @@ export function MicIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-/** Composer mic (mockup .composer .mic): sunk round button; recording = danger with a pulsing ring. */
+/**
+ * Composer mic (mockup .composer .mic): sunk round button. Floating voice button (size fab, mockup .vfab): 58px
+ * gradient. Recording = danger with a pulsing ring.
+ */
 export function MicButton({ listening, onClick, disabled, size = 'md', labels = defaultLabels, className }: MicButtonProps) {
   return (
     <button
@@ -37,7 +40,10 @@ export function MicButton({ listening, onClick, disabled, size = 'md', labels = 
         'disabled:cursor-not-allowed disabled:opacity-45',
         listening
           ? 'border-danger bg-danger text-white animate-ring motion-reduce:animate-none'
-          : 'border-btn-border bg-sunk text-ink hover:border-btn-hover',
+          : size === 'fab'
+            ? // Mockup .vfab: round gradient button, white icon.
+              'paint-fab border-transparent text-white hover:brightness-110'
+            : 'border-btn-border bg-sunk text-ink hover:border-btn-hover',
         className,
       )}
     >

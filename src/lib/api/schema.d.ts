@@ -438,6 +438,24 @@ export interface paths {
                                 /** @description Roles the user holds at this property; empty for occupancy-only residents */
                                 roles: ("super_admin" | "property_admin" | "community_manager" | "concierge" | "maintenance_supervisor" | "technician" | "security" | "finance" | "resident_owner" | "resident_tenant" | "authorised_occupant")[];
                             }[];
+                            /** @description Set when the user is a technician at the signed-in property; null otherwise */
+                            staffProfile?: {
+                                /** Format: uuid */
+                                staffId: string;
+                                /** @description e.g. ["HVAC", "General"] */
+                                skills: string[];
+                                /** @description Building (tower) they cover, e.g. "Tower A" */
+                                building: string | null;
+                                /** @description Shift hours in Asia/Dubai time, e.g. "07:00–16:00" */
+                                shift: string | null;
+                                /** @description Whether now is inside the shift (Asia/Dubai); null when no shift is set */
+                                onShift: boolean | null;
+                            } | null;
+                            /** @description Set when the user holds the concierge or security role at the signed-in property; null otherwise */
+                            conciergeProfile?: {
+                                /** @description Where they sit, e.g. "Tower A lobby desk"; null when not set */
+                                deskLocation: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -3791,6 +3809,25 @@ export interface paths {
                                 code: string;
                                 message: string;
                             } | null;
+                            /** @description Agent that handled the command; null when no command matched */
+                            agent?: {
+                                /** @description onboarding, maintenance, visitor, support, workorder, policy, or voice for app-wide commands (navigate, help, summaries) */
+                                id: string;
+                                /** @description Full name, e.g. "Staff & Work Order" */
+                                name: string;
+                                /** @description Short name; show as "<short> agent", e.g. "Work order agent", like resident chat agent messages */
+                                short: string;
+                            } | null;
+                            /** @description Steps this command went through (Understand, Decide, Check, Execute), same shape as chat message metadata.trace; show as "Completed N steps". Empty when no command matched */
+                            trace?: {
+                                /** @description route, lookup, retrieve, check, act, answer, handoff or error */
+                                stage: string;
+                                tool?: string;
+                                /** @enum {string} */
+                                status: "ok" | "error" | "info";
+                                source?: string;
+                                detail?: string;
+                            }[];
                         };
                     };
                 };

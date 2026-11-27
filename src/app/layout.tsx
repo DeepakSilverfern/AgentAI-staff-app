@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Noto_Kufi_Arabic, Noto_Sans_Arabic, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Noto_Kufi_Arabic, Noto_Sans_Arabic, Plus_Jakarta_Sans } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -9,9 +9,9 @@ import { THEME_COLORS } from '@/lib/theme-colors';
 import { Providers } from './providers';
 import '@/styles/globals.css';
 
-// Variable fonts: weights 650 and 750 from the tokens are available.
+// Variable fonts: Plus Jakarta Sans (display + body, 400–800) and JetBrains Mono (labels, metadata).
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 const notoArabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic', display: 'swap' });
 const kufiArabic = Noto_Kufi_Arabic({ subsets: ['arabic'], variable: '--font-arabic-display', display: 'swap' });
 
@@ -52,8 +52,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang={locale}
       dir={dirFor(locale)}
+      // The design is light-first: start light whatever the OS says; the top-bar toggle (saved choice) can switch to dark.
+      data-theme="light"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${inter.variable} ${notoArabic.variable} ${kufiArabic.variable}`}
+      className={`${jakarta.variable} ${jetbrains.variable} ${notoArabic.variable} ${kufiArabic.variable}`}
     >
       <body>
         {/* Before first paint: saved theme, so there's no flash. Runs after the theme-color metas exist. */}

@@ -43,8 +43,8 @@ describe('BriefingCard', () => {
     expect(screen.getByText('Aisha Rahman')).toBeInTheDocument();
     expect(screen.getByText('Water dripping below indoor unit.')).toBeInTheDocument();
     expect(screen.getByText('No previous jobs at this location.')).toBeInTheDocument();
-    expect(screen.getByText('P2')).toHaveClass('bg-pill-agent');
-    expect(screen.getByRole('region', { name: 'Briefing from Work Order agent' })).toHaveClass('border-agent');
+    expect(screen.getByText('P2')).toHaveClass('bg-pill-warning');
+    expect(screen.getByRole('region', { name: 'Briefing from Work Order agent' })).toHaveClass('border-primary-line');
     expect(screen.getByRole('region', { name: 'Briefing from Work Order agent' })).not.toHaveClass('border-card-border');
   });
 

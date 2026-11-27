@@ -26,7 +26,7 @@ function ShareIcon() {
  */
 export function InstallHint({ platform, onInstall, onDismiss, labels }: InstallHintProps) {
   return (
-    <aside aria-label={labels.title} className="paint-card mx-3 mb-2 flex items-start gap-3 rounded-card border border-card-border p-3.5 shadow-float">
+    <aside aria-label={labels.title} className="paint-card mb-2 flex items-start gap-3 rounded-card border border-card-border px-4.5 py-4 shadow-float">
       <BrandMark />
       <div className="min-w-0 flex-1">
         <h2 className="text-card">{labels.title}</h2>

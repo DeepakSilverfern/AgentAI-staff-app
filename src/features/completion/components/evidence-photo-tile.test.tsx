@@ -19,7 +19,7 @@ describe('EvidencePhotoTile', () => {
 
   it('shows the photo is taken, and when it is still only on the phone', () => {
     const { rerender } = render(<EvidencePhotoTile labels={labels} state="saved-offline" onCapture={() => {}} />);
-    expect(screen.getByText('✓ After photo')).toBeInTheDocument();
+    expect(screen.getByText('After photo')).toBeInTheDocument();
     expect(screen.getByText('Saved offline')).toBeInTheDocument();
     rerender(<EvidencePhotoTile labels={labels} state="done" onCapture={() => {}} />);
     expect(screen.queryByText('Saved offline')).not.toBeInTheDocument();

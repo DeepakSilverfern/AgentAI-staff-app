@@ -9,8 +9,9 @@ describe('PageHeader', () => {
     expect(screen.getByRole('button', { name: 'Talk to a person' })).toBeInTheDocument();
   });
 
-  it('hides the shell toolbar from 1024px', () => {
-    render(<PageHeader title="Ask AI" toolbar={<button>Mute</button>} />);
-    expect(screen.getByRole('button', { name: 'Mute' }).parentElement!.className).toContain('@desk:hidden');
+  it('shows a mono eyebrow above the title, and the 26px title from tablet width', () => {
+    render(<PageHeader title="AC not cooling" eyebrow="MNT-2384 · HVAC" />);
+    expect(screen.getByText('MNT-2384 · HVAC')).toHaveClass('font-mono');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('@tablet:text-display');
   });
 });

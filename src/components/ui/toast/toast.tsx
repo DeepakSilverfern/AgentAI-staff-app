@@ -13,7 +13,7 @@ export interface ToastProps {
   className?: string;
 }
 
-/** Short confirmation at the bottom centre. Keep it mounted so screen readers hear each message. */
+/** Short confirmation at the bottom centre (mockup .toast: navy, 14px semibold, floating shadow). Keep it mounted so screen readers hear each message. */
 export function Toast({ message, onDismiss, duration = 2600, className }: ToastProps) {
   useEffect(() => {
     if (!message) return;
@@ -26,7 +26,7 @@ export function Toast({ message, onDismiss, duration = 2600, className }: ToastP
       {message && (
         <div
           className={cn(
-            'fixed bottom-[calc(20px+env(safe-area-inset-bottom,0px))] left-1/2 z-toast max-w-[calc(100%-32px)] -translate-x-1/2 rounded-inner bg-toast px-4 py-2.5 text-center text-ui font-semibold text-toast-ink',
+            'fixed bottom-[calc(20px+env(safe-area-inset-bottom,0px))] left-1/2 z-toast max-w-[calc(100%-32px)] -translate-x-1/2 rounded-inner bg-toast px-4.5 py-2.5 text-center text-ui font-semibold text-toast-ink shadow-float',
             className,
           )}
         >
